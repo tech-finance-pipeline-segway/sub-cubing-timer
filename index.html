@@ -65,7 +65,7 @@
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.20</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.30</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="invisible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-0 shadow-xl">
@@ -74,7 +74,7 @@
                         <p class="mt-3 text-[10px] font-bold tracking-widest text-cyan-400">DESCRIPTION</p>
                         <p class="mt-1 text-xs leading-relaxed">A sleek, customizable full-screen timer made for speedcubing.</p>
                         <p class="mt-3 text-[10px] font-bold tracking-widest text-cyan-400">INFO</p>
-                        <p class="mt-1 text-xs leading-relaxed">Space or any letter except R/T/E toggles. E generates a scramble; R resets; T records a solve. Customize has separate solve-stats and scramble toggles, draggable panels and visuals, and random cube-fact pop-ups.</p>
+                        <p class="mt-1 text-xs leading-relaxed">Space or any letter except R/T toggles. R resets; T records and resets a solve. Customize has separate solve-stats and scramble toggles, draggable panels and visuals, and random cube-fact pop-ups.</p>
                         <div class="mt-3 border-t border-slate-800 pt-3">
                             <button id="appearance-toggle" type="button" aria-expanded="false" aria-controls="appearance-controls"
                                     class="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs font-semibold text-cyan-300 transition hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
@@ -232,12 +232,39 @@
                 </div>
             </div>
 
-            <label id="note-field" class="col-span-2 sm:col-span-1 justify-self-center w-full max-w-56 sm:w-56">
-                <span class="sr-only">Note or last time</span>
-                <input id="note-input" type="text" maxlength="80" autocomplete="off"
-                       placeholder="00:00.00"
-                       class="w-full rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-center text-xs tracking-wider text-slate-300 placeholder:text-slate-600 focus:border-cyan-500/60 focus:outline-none focus:ring-1 focus:ring-cyan-500/40">
-            </label>
+            <div id="header-center-slot" class="relative z-40 col-span-2 justify-self-center sm:col-span-1">
+                <label id="note-field" class="mx-auto block w-56 max-w-full">
+                    <span class="sr-only">Note or last time</span>
+                    <input id="note-input" type="text" maxlength="80" autocomplete="off"
+                           placeholder="00:00.00"
+                           class="w-full rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-center text-xs tracking-wider text-slate-300 placeholder:text-slate-600 focus:border-cyan-500/60 focus:outline-none focus:ring-1 focus:ring-cyan-500/40">
+                </label>
+                <section id="solve-stats-panel" hidden aria-labelledby="solve-stats-heading"
+                         class="pointer-events-auto w-[32rem] max-w-[calc(100vw-2rem)] rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
+                    <div id="solve-stats-drag-handle" role="button" tabindex="0"
+                         aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
+                         class="mb-3 flex select-none items-center justify-between gap-3 text-xs font-bold tracking-widest text-cyan-300">
+                        <h2 id="solve-stats-heading">SOLVE STATS</h2>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-3">
+                        <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+                            <p class="text-[10px] tracking-wider text-slate-500">AVERAGE OF LAST 10</p>
+                            <p id="solve-average" class="mt-1 tabular-nums text-lg font-bold text-cyan-200">--</p>
+                        </div>
+                        <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+                            <p class="text-[10px] tracking-wider text-slate-500">PERSONAL BEST</p>
+                            <p id="solve-best" class="mt-1 tabular-nums text-lg font-bold text-emerald-300">--</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-2">
+                        <h3 class="text-[10px] font-bold tracking-widest text-slate-400">LAST 10 TIMES</h3>
+                        <span id="solve-time-count" class="text-[10px] tabular-nums text-slate-500">0/10 shown</span>
+                    </div>
+                    <ol id="solve-time-list" aria-live="polite"
+                        class="mt-2 grid max-h-36 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto text-xs tabular-nums text-slate-300 sm:grid-cols-3"></ol>
+                    <p class="mt-3 text-right text-[9px] tracking-wider text-slate-500">DRAG ANYWHERE TO MOVE</p>
+                </section>
+            </div>
 
             <!-- Dynamic Status Badge -->
             <div id="status-badge" class="col-start-2 row-start-1 justify-self-end sm:col-auto sm:row-auto flex items-center space-x-2 px-3 py-1 rounded-md bg-slate-900/90 border border-slate-700/80 text-slate-400 transition-colors duration-300">
@@ -270,35 +297,9 @@
             </div>
         </section>
 
-        <div class="relative z-20 mx-auto mb-4 grid w-full max-w-5xl gap-3 md:grid-cols-2">
-            <section id="solve-stats-panel" hidden aria-labelledby="solve-stats-heading"
-                     class="pointer-events-auto rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
-                <div id="solve-stats-drag-handle" role="button" tabindex="0"
-                     aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
-                     class="mb-3 flex select-none items-center justify-between gap-3 text-xs font-bold tracking-widest text-cyan-300">
-                    <h2 id="solve-stats-heading">SOLVE STATS</h2>
-                </div>
-                <div class="mt-3 grid grid-cols-2 gap-3">
-                    <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                        <p class="text-[10px] tracking-wider text-slate-500">AVERAGE OF LAST 10</p>
-                        <p id="solve-average" class="mt-1 tabular-nums text-lg font-bold text-cyan-200">--</p>
-                    </div>
-                    <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
-                        <p class="text-[10px] tracking-wider text-slate-500">PERSONAL BEST</p>
-                        <p id="solve-best" class="mt-1 tabular-nums text-lg font-bold text-emerald-300">--</p>
-                    </div>
-                </div>
-                <div class="mt-3 flex items-center justify-between gap-2">
-                    <h3 class="text-[10px] font-bold tracking-widest text-slate-400">LAST 10 TIMES</h3>
-                    <span id="solve-time-count" class="text-[10px] tabular-nums text-slate-500">0/10 shown</span>
-                </div>
-                <ol id="solve-time-list" aria-live="polite"
-                    class="mt-2 grid max-h-36 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto text-xs tabular-nums text-slate-300 sm:grid-cols-3"></ol>
-                <p class="mt-3 text-right text-[9px] tracking-wider text-slate-500">DRAG ANYWHERE TO MOVE</p>
-            </section>
-
+        <div class="relative z-20 mx-auto mb-4 w-full max-w-5xl">
             <section id="scramble-panel" hidden aria-labelledby="scramble-heading"
-                     class="pointer-events-auto rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
+                     class="pointer-events-auto mx-auto w-full max-w-[32rem] rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
                 <div class="flex items-center justify-between gap-3">
                     <div id="scramble-drag-handle" role="button" tabindex="0"
                          aria-label="Move scramble panel with arrow keys or by dragging anywhere on the panel"
@@ -314,7 +315,7 @@
                    class="mt-3 min-h-16 rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-sm leading-7 tracking-wide text-slate-100">
                     Press “New scramble” to generate a 3×3 scramble.
                 </p>
-                <p class="mt-2 text-right text-[9px] tracking-wider text-slate-500">DRAG TO MOVE &bull; E NEW SCRAMBLE</p>
+                <p class="mt-2 text-right text-[9px] tracking-wider text-slate-500">DRAG TO MOVE</p>
             </section>
         </div>
 
@@ -324,7 +325,7 @@
             <div class="text-[11px] sm:text-xs text-slate-500 space-y-1 pointer-events-none">
                 <div class="hidden sm:flex items-center space-x-2">
                     <span class="text-slate-600">SHORTCUTS:</span>
-                    <span class="text-slate-400">[SPACE] Toggle &bull; [E] New scramble &bull; [R] Reset &bull; [T] Record + Reset</span>
+                    <span class="text-slate-400">[SPACE] Toggle &bull; [R] Reset &bull; [T] Record + Reset</span>
                 </div>
             </div>
 
@@ -1037,6 +1038,21 @@
                 panel.style.zIndex = panel.style.zIndex || '30';
             }
 
+            function resetPanelPosition(panel) {
+                [
+                    'position',
+                    'left',
+                    'top',
+                    'width',
+                    'max-width',
+                    'max-height',
+                    'margin',
+                    'overflow-y',
+                    'z-index'
+                ].forEach((property) => panel.style.removeProperty(property));
+                panel.classList.replace('cursor-grabbing', 'cursor-grab');
+            }
+
             function makePanelDraggable(panel, handle) {
                 let activePointerId = null;
                 let pointerOffsetX = 0;
@@ -1553,7 +1569,7 @@
                 factCard.style.visibility = 'hidden';
                 attachCubeFactPressHandlers(factCard, factCard, cubeButton, true);
                 factCard.addEventListener('keydown', function (event) {
-                    if (event.code !== 'KeyE') event.stopPropagation();
+                    event.stopPropagation();
                     if (event.code !== 'Enter' && event.code !== 'Space') return;
                     event.preventDefault();
                     dismissCubeFact(factCard, cubeButton);
@@ -2038,7 +2054,7 @@
             });
 
             elements.siteInfoTrigger.addEventListener('keydown', function (event) {
-                if (event.code !== 'KeyE') event.stopPropagation();
+                event.stopPropagation();
             });
 
             elements.siteInfoWrapper.addEventListener('pointerenter', function (event) {
@@ -2073,7 +2089,7 @@
             });
 
             elements.siteInfoPanel.addEventListener('keydown', function (event) {
-                if (event.code !== 'KeyE') event.stopPropagation();
+                event.stopPropagation();
             });
 
             elements.appearanceToggle.addEventListener('click', function () {
@@ -2174,7 +2190,10 @@
             elements.cubeChallengeFrequencyInput.addEventListener('input', updateCubeChallengeFrequency);
 
             elements.solveStatsToggle.addEventListener('change', function () {
-                elements.solveStatsPanel.hidden = !elements.solveStatsToggle.checked;
+                const enabled = elements.solveStatsToggle.checked;
+                elements.solveStatsPanel.hidden = !enabled;
+                elements.noteField.hidden = enabled;
+                if (!enabled) resetPanelPosition(elements.solveStatsPanel);
             });
 
             elements.scrambleToggle.addEventListener('change', function () {
@@ -2184,15 +2203,13 @@
             makePanelDraggable(elements.solveStatsPanel, elements.solveStatsDragHandle);
             makePanelDraggable(elements.scramblePanel, elements.scrambleDragHandle);
 
-            [elements.solveStatsPanel, elements.scramblePanel].forEach((panel) => {
-                panel.addEventListener('keydown', function (event) {
-                    if (event.code !== 'KeyE') event.stopPropagation();
-                });
-            });
-
             elements.newScrambleBtn.addEventListener('click', function (event) {
                 event.stopPropagation();
                 generateScramble();
+            });
+
+            elements.newScrambleBtn.addEventListener('keydown', function (event) {
+                if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
             });
 
             elements.deleteLastTimeBtn.addEventListener('click', deleteLastSolveTime);
@@ -2289,22 +2306,12 @@
                 }
             });
 
-            // 3. Global Keyboard Shortcuts (Space to toggle, E for scramble, R to reset, T to record and reset)
+            // 3. Global Keyboard Shortcuts (Space to toggle, R to reset, T to record and reset)
             window.addEventListener('keydown', function (event) {
                 // Ignore if modifier keys (Ctrl, Cmd, Alt) are held
                 if (event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.target instanceof Element
                     && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-
-                if (event.code === 'KeyE') {
-                    event.preventDefault();
-                    if (!event.repeat) {
-                        elements.scrambleToggle.checked = true;
-                        elements.scramblePanel.hidden = false;
-                        generateScramble();
-                    }
-                    return;
-                }
 
                 if (state.competitionStartEnabled && !state.isRunning) {
                     if (event.code === 'KeyR') {
