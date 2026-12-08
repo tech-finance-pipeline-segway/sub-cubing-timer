@@ -65,7 +65,7 @@
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.30</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.23</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="invisible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-0 shadow-xl">
@@ -813,7 +813,8 @@
             }
 
             function closeSiteInfoPanelOnFocusout() {
-                if (!elements.siteInfoWrapper.matches(':focus-within')) {
+                if (!elements.siteInfoWrapper.matches(':focus-within')
+                    && !elements.siteInfoWrapper.matches(':hover')) {
                     setSiteInfoPanelOpen(false);
                 }
             }
@@ -1082,13 +1083,15 @@
                     const rect = panel.getBoundingClientRect();
                     positionFromCurrentRect();
                     activePointerId = event.pointerId;
+                    const captureTarget = event.target instanceof Element ? event.target : panel;
+                    captureTarget.setPointerCapture(event.pointerId);
                     pointerStartX = event.clientX;
                     pointerStartY = event.clientY;
                     pointerOffsetX = event.clientX - rect.left;
                     pointerOffsetY = event.clientY - rect.top;
                     hasDragged = false;
                     suppressClick = false;
-                });
+                }, true);
 
                 window.addEventListener('pointermove', function (event) {
                     if (event.pointerId !== activePointerId) return;
@@ -2054,7 +2057,7 @@
             });
 
             elements.siteInfoTrigger.addEventListener('keydown', function (event) {
-                event.stopPropagation();
+                if (event.code === 'Space') event.stopPropagation();
             });
 
             elements.siteInfoWrapper.addEventListener('pointerenter', function (event) {
@@ -2064,7 +2067,8 @@
             });
 
             elements.siteInfoWrapper.addEventListener('pointerleave', function (event) {
-                if (event.pointerType === 'mouse') {
+                if (event.pointerType === 'mouse'
+                    && !elements.siteInfoWrapper.contains(event.relatedTarget)) {
                     setSiteInfoPanelOpen(false);
                 }
             });
@@ -2089,7 +2093,7 @@
             });
 
             elements.siteInfoPanel.addEventListener('keydown', function (event) {
-                event.stopPropagation();
+                if (event.code === 'Space') event.stopPropagation();
             });
 
             elements.appearanceToggle.addEventListener('click', function () {
