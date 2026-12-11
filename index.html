@@ -66,7 +66,7 @@
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.24</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.25</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="invisible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-0 shadow-xl">
@@ -233,15 +233,15 @@
                 </div>
             </div>
 
-            <div id="header-center-slot" class="relative z-40 col-span-2 justify-self-center sm:col-span-1">
-                <label id="note-field" class="mx-auto block w-56 max-w-full">
+            <div id="header-center-slot" class="relative z-40 col-span-2 h-[30px] w-56 justify-self-center sm:col-span-1">
+                <label id="note-field" class="mx-auto block w-full max-w-full">
                     <span class="sr-only">Note or last time</span>
                     <input id="note-input" type="text" maxlength="80" autocomplete="off"
                            placeholder="00:00.00"
                            class="w-full rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-center text-xs tracking-wider text-slate-300 placeholder:text-slate-600 focus:border-cyan-500/60 focus:outline-none focus:ring-1 focus:ring-cyan-500/40">
                 </label>
                 <section id="solve-stats-panel" hidden aria-labelledby="solve-stats-heading"
-                         class="pointer-events-auto w-[32rem] max-w-[calc(100vw-2rem)] rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
+                         class="pointer-events-auto absolute left-1/2 top-0 w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
                     <div id="solve-stats-drag-handle" role="button" tabindex="0"
                          aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
                          class="mb-3 flex select-none items-center justify-between gap-3 text-xs font-bold tracking-widest text-cyan-300">
@@ -275,7 +275,7 @@
         </header>
 
         <!-- Center Primary Stopwatch Readout -->
-        <section class="pointer-events-none relative z-20 flex flex-col items-center justify-center my-auto text-center px-2">
+        <section id="stopwatch-center" class="pointer-events-none relative z-20 my-auto flex flex-col items-center justify-center px-2 text-center transition-transform duration-300">
             <!-- Hours Indicator (Shown dynamically when >= 1 hour, or subtle placeholder) -->
             <div id="hours-container" class="text-slate-500 text-sm sm:text-base md:text-lg tracking-widest mb-1 sm:mb-2 opacity-60 transition-opacity duration-300">
                 <span id="hours-display">00</span><span class="text-xs ml-1 text-slate-600">HRS</span>
@@ -298,7 +298,7 @@
             </div>
         </section>
 
-        <div class="relative z-20 mx-auto mb-4 w-full max-w-5xl">
+        <div id="scramble-panel-wrapper" class="pointer-events-none absolute inset-x-0 z-20 mx-auto w-full max-w-5xl">
             <section id="scramble-panel" hidden aria-labelledby="scramble-heading"
                      class="pointer-events-auto mx-auto w-full max-w-[32rem] rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
                 <div class="flex items-center justify-between gap-3">
@@ -353,7 +353,7 @@
     <div id="user-decoration-layer" role="group" aria-label="Draggable cubing decorations"
          class="pointer-events-none fixed inset-0 z-10"></div>
     <div id="cube-challenge-layer" role="group" aria-label="Random cube challenges"
-         class="pointer-events-none fixed inset-0 z-10"></div>
+         class="pointer-events-none fixed inset-0 z-[50]"></div>
 
     <!-- Application Logic -->
     <script>
@@ -458,8 +458,18 @@
                 colonSeparator: document.getElementById('colon-separator'),
                 actionHint: document.getElementById('action-hint'),
                 ambientGlow: document.getElementById('ambient-glow'),
-                timerDisplay: document.getElementById('timer-display')
+                timerDisplay: document.getElementById('timer-display'),
+                stopwatchCenter: document.getElementById('stopwatch-center')
             };
+
+            function positionScramblePanel() {
+                const footer = elements.screenTrigger.querySelector('footer');
+                const mainStyle = getComputedStyle(elements.screenTrigger);
+                const bottomPadding = Number.parseFloat(mainStyle.paddingBottom) || 0;
+                const footerHeight = footer.getBoundingClientRect().height;
+                elements.scramblePanel.parentElement.style.bottom =
+                    `${bottomPadding + footerHeight + 16}px`;
+            }
 
             const backgroundThemes = {
                 midnight: { color: '#06080a', glow: 'rgba(6,182,212,0.12)' },
@@ -652,6 +662,8 @@
                     elements.screenTrigger.querySelector('footer'),
                     elements.siteInfoTrigger,
                     elements.siteInfoPanel,
+                    elements.solveStatsPanel,
+                    elements.scramblePanel,
                     elements.noteField,
                     elements.statusBadge,
                     elements.timerDisplay,
@@ -660,7 +672,9 @@
                     elements.recordBtn,
                     ...elements.userDecorationLayer.querySelectorAll('[data-user-decoration]'),
                     ...elements.cubeChallengeLayer.querySelectorAll('[data-challenge-cube], [data-challenge-fact]')
-                ].filter((element) => element !== excludeDecoration);
+                ].filter((element) => element !== excludeDecoration
+                    && element.getClientRects().length > 0
+                    && getComputedStyle(element).visibility !== 'hidden');
             }
 
             function hexLuminance(color) {
@@ -1037,10 +1051,11 @@
                 panel.style.maxHeight = `calc(100vh - ${margin * 2}px)`;
                 panel.style.margin = '0';
                 panel.style.overflowY = 'auto';
+                panel.style.transform = 'none';
                 panel.style.zIndex = panel.style.zIndex || '30';
             }
 
-            function resetPanelPosition(panel) {
+            function resetPanelPosition(panel, centeredInHeader = false) {
                 [
                     'position',
                     'left',
@@ -1050,12 +1065,16 @@
                     'max-height',
                     'margin',
                     'overflow-y',
+                    'transform',
                     'z-index'
                 ].forEach((property) => panel.style.removeProperty(property));
+                if (centeredInHeader) {
+                    panel.classList.add('absolute', 'left-1/2', 'top-0', '-translate-x-1/2');
+                }
                 panel.classList.replace('cursor-grabbing', 'cursor-grab');
             }
 
-            function makePanelDraggable(panel, handle) {
+            function makePanelDraggable(panel, handle, centeredInHeader = false) {
                 let activePointerId = null;
                 let pointerOffsetX = 0;
                 let pointerOffsetY = 0;
@@ -1072,6 +1091,9 @@
                 function positionFromCurrentRect() {
                     if (panel.style.position === 'fixed') return;
                     const rect = panel.getBoundingClientRect();
+                    if (centeredInHeader) {
+                        panel.classList.remove('absolute', 'left-1/2', 'top-0', '-translate-x-1/2');
+                    }
                     positionPanelWithinViewport(panel, rect.left, rect.top);
                 }
 
@@ -1479,31 +1501,29 @@
                     const left = side === 'right'
                         ? cubeRect.right + gap
                         : cubeRect.left - factRect.width - gap;
-                    if (left < margin || left > maxLeft || cubeRect.top + factRect.height > window.innerHeight - margin) {
-                        continue;
+                    if (left >= margin && left <= maxLeft) {
+                        candidates.push({ left, top: Math.max(margin, Math.min(cubeRect.top, maxTop)) });
                     }
-                    candidates.push({ left, top: Math.max(margin, Math.min(cubeRect.top, maxTop)) });
                 }
 
-                if (candidates.length === 0) {
-                    const left = Math.max(margin, Math.min(cubeRect.left, maxLeft));
-                    const above = cubeRect.top - factRect.height - gap;
-                    const below = cubeRect.bottom + gap;
-                    if (below <= maxTop) {
-                        candidates.push({ left, top: below });
-                    }
-                    if (above >= margin) {
-                        candidates.push({ left, top: above });
-                    }
-                }
-                if (candidates.length === 0) {
-                    candidates.push({
-                        left: Math.max(margin, Math.min(cubeRect.left, maxLeft)),
-                        top: Math.max(margin, Math.min(cubeRect.top, maxTop))
-                    });
-                }
+                const alignedLeft = Math.max(margin, Math.min(cubeRect.left, maxLeft));
+                const below = cubeRect.bottom + gap;
+                const above = cubeRect.top - factRect.height - gap;
+                if (below <= maxTop) candidates.push({ left: alignedLeft, top: below });
+                if (above >= margin) candidates.push({ left: alignedLeft, top: above });
 
-                let bestPosition = { ...candidates[0], overlap: Infinity };
+                const gridStep = 20;
+                for (let top = margin; top <= maxTop; top += gridStep) {
+                    for (let left = margin; left <= maxLeft; left += gridStep) {
+                        candidates.push({ left, top });
+                    }
+                }
+                candidates.push({ left: maxLeft, top: maxTop });
+
+                let bestClearPosition = null;
+                let bestClearDistance = Infinity;
+                let leastOverlapPosition = null;
+                let leastOverlap = Infinity;
                 for (const candidate of candidates) {
                     const { left, top } = candidate;
                     const overlap = avoidElements.reduce((total, element) => {
@@ -1513,13 +1533,30 @@
                         return total + width * height;
                     }, 0);
 
-                    if (overlap < bestPosition.overlap) {
-                        bestPosition = { left, top, overlap };
+                    if (overlap < leastOverlap) {
+                        leastOverlap = overlap;
+                        leastOverlapPosition = candidate;
+                    }
+
+                    if (overlap === 0) {
+                        const distance = Math.hypot(
+                            left + factRect.width / 2 - (cubeRect.left + cubeRect.width / 2),
+                            top + factRect.height / 2 - (cubeRect.top + cubeRect.height / 2)
+                        );
+                        if (distance < bestClearDistance) {
+                            bestClearDistance = distance;
+                            bestClearPosition = candidate;
+                        }
                     }
                 }
 
-                factCard.style.left = `${bestPosition.left}px`;
-                factCard.style.top = `${bestPosition.top}px`;
+                const position = bestClearPosition || leastOverlapPosition;
+                if (!position) {
+                    console.error('Could not find a position for the cube fun fact.');
+                    return;
+                }
+                factCard.style.left = `${position.left}px`;
+                factCard.style.top = `${position.top}px`;
             }
 
             function scheduleNextCubeChallenge() {
@@ -2199,14 +2236,16 @@
                 elements.solveStatsPanel.hidden = !enabled;
                 elements.noteField.hidden = enabled;
                 elements.noteField.style.display = enabled ? 'none' : '';
-                if (!enabled) resetPanelPosition(elements.solveStatsPanel);
+                elements.stopwatchCenter.style.transform = enabled ? 'translateY(1.5rem)' : '';
+                if (!enabled) resetPanelPosition(elements.solveStatsPanel, true);
             });
 
             elements.scrambleToggle.addEventListener('change', function () {
+                positionScramblePanel();
                 elements.scramblePanel.hidden = !elements.scrambleToggle.checked;
             });
 
-            makePanelDraggable(elements.solveStatsPanel, elements.solveStatsDragHandle);
+            makePanelDraggable(elements.solveStatsPanel, elements.solveStatsDragHandle, true);
             makePanelDraggable(elements.scramblePanel, elements.scrambleDragHandle);
 
             elements.newScrambleBtn.addEventListener('click', function (event) {
@@ -2247,6 +2286,7 @@
             });
 
             window.addEventListener('resize', function () {
+                positionScramblePanel();
                 [elements.solveStatsPanel, elements.scramblePanel].forEach((panel) => {
                     if (!panel.hidden && panel.style.position === 'fixed') {
                         const rect = panel.getBoundingClientRect();
@@ -2368,6 +2408,7 @@
             // Initialize initial IDLE state
             setBackgroundTheme('midnight');
             applyDecorationSize();
+            positionScramblePanel();
             loadSolveTimes();
             renderTime(0);
             updateVisualState('IDLE');
