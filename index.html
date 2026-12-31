@@ -57,7 +57,7 @@
 
     <!-- Main Full-Screen Interactive Trigger Surface -->
     <main id="screen-trigger" role="button" tabindex="0" aria-label="Toggle Stopwatch"
-          class="relative min-h-screen w-full flex flex-col justify-between p-5 sm:p-8 md:p-10 cursor-pointer border-2 border-slate-800/80 transition-all duration-300 ease-out focus:outline-none">
+          class="relative min-h-screen w-full flex flex-col justify-between p-5 sm:p-8 md:p-10 cursor-pointer touch-manipulation border-2 border-slate-800/80 transition-all duration-300 ease-out focus:outline-none">
 
         <!-- Top Terminal Header Bar -->
         <header class="relative z-30 w-full grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs sm:text-sm tracking-wider">
@@ -66,7 +66,7 @@
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.25</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.40</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="invisible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-0 shadow-xl">
@@ -191,8 +191,12 @@
                                 </label>
                                 <label class="flex items-center gap-2 text-xs text-slate-300">
                                     <input id="scramble-toggle" type="checkbox" class="accent-cyan-500">
-                                    Show random 3×3 scramble
+                                    Show random scramble
                                 </label>
+                                <button id="algorithms-open-btn" type="button"
+                                        class="w-full rounded-md border border-cyan-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold text-cyan-200 transition hover:border-cyan-500/70 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                                    Algorithms
+                                </button>
                                 <div class="space-y-2 border-t border-slate-800 pt-3">
                                     <p class="text-[10px] font-bold tracking-widest text-slate-400">RECORDED SOLVE HISTORY</p>
                                     <div class="flex flex-wrap gap-2">
@@ -242,10 +246,18 @@
                 </label>
                 <section id="solve-stats-panel" hidden aria-labelledby="solve-stats-heading"
                          class="pointer-events-auto absolute left-1/2 top-0 w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
-                    <div id="solve-stats-drag-handle" role="button" tabindex="0"
-                         aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
-                         class="mb-3 flex select-none items-center justify-between gap-3 text-xs font-bold tracking-widest text-cyan-300">
-                        <h2 id="solve-stats-heading">SOLVE STATS</h2>
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <div id="solve-stats-drag-handle" role="button" tabindex="0"
+                             aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
+                             class="flex flex-1 select-none items-center text-xs font-bold tracking-widest text-cyan-300">
+                            <h2 id="solve-stats-heading">SOLVE STATS</h2>
+                        </div>
+                        <button id="solve-stats-close-btn" type="button" aria-label="Close solve stats"
+                                class="h-9 w-9 shrink-0 rounded border border-slate-700 p-2 text-slate-400 transition hover:border-cyan-500/70 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                            <svg aria-hidden="true" class="h-full w-full" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                                <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" stroke-width="1.8"></path>
+                            </svg>
+                        </button>
                     </div>
                     <div class="mt-3 grid grid-cols-2 gap-3">
                         <div class="rounded-lg border border-slate-800 bg-slate-900/70 p-3">
@@ -305,8 +317,29 @@
                     <div id="scramble-drag-handle" role="button" tabindex="0"
                          aria-label="Move scramble panel with arrow keys or by dragging anywhere on the panel"
                          class="min-w-0 select-none text-xs font-bold tracking-widest text-cyan-300">
-                        <h2 id="scramble-heading">3x3 SCRAMBLE</h2>
+                        <h2 id="scramble-heading">3×3 SCRAMBLE</h2>
                     </div>
+                    <button id="scramble-close-btn" type="button" aria-label="Close scramble panel"
+                            class="h-9 w-9 shrink-0 rounded border border-slate-700 p-2 text-slate-400 transition hover:border-cyan-500/70 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                        <svg aria-hidden="true" class="h-full w-full" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                            <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" stroke-width="1.8"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-3 flex items-center gap-2">
+                    <label for="scramble-event-select" class="sr-only">Scramble puzzle</label>
+                    <select id="scramble-event-select"
+                            class="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-200 focus:border-cyan-500/70 focus:outline-none focus:ring-1 focus:ring-cyan-500/50">
+                        <option value="222">2×2 Cube</option>
+                        <option value="333" selected>3×3 Cube</option>
+                        <option value="444">4×4 Cube</option>
+                        <option value="555">5×5 Cube</option>
+                        <option value="666">6×6 Cube</option>
+                        <option value="777">7×7 Cube</option>
+                        <option value="pyram">Pyraminx</option>
+                        <option value="skewb">Skewb</option>
+                        <option value="minx">Megaminx</option>
+                    </select>
                     <button id="new-scramble-btn" type="button"
                             class="shrink-0 rounded-md border border-cyan-700/80 bg-slate-900 px-3 py-2 text-[10px] font-semibold tracking-wider text-cyan-200 transition hover:border-cyan-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-400/70">
                         NEW SCRAMBLE
@@ -314,9 +347,9 @@
                 </div>
                 <p id="scramble-display" aria-live="polite"
                    class="mt-3 min-h-16 rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-sm leading-7 tracking-wide text-slate-100">
-                    Press “New scramble” to generate a 3×3 scramble.
+                    Choose a puzzle and press “New scramble.”
                 </p>
-                <p class="mt-2 text-right text-[9px] tracking-wider text-slate-500">DRAG TO MOVE</p>
+                <p class="mt-2 text-[9px] tracking-wider text-slate-500">75 unique offline scrambles per puzzle · DRAG TO MOVE</p>
             </section>
         </div>
 
@@ -354,7 +387,25 @@
          class="pointer-events-none fixed inset-0 z-10"></div>
     <div id="cube-challenge-layer" role="group" aria-label="Random cube challenges"
          class="pointer-events-none fixed inset-0 z-[50]"></div>
-
+    <div id="algorithm-card-layer" role="group" aria-label="Open algorithms"
+         class="pointer-events-none fixed inset-0 z-[80]"></div>
+    <div id="algorithms-panel-wrapper" hidden class="pointer-events-none fixed inset-0 z-[100]">
+        <section id="algorithms-panel" role="dialog" aria-modal="false" aria-labelledby="algorithms-heading" tabindex="-1"
+                 class="pointer-events-auto absolute left-1/2 top-1/2 max-h-[calc(100vh-2rem)] w-full max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-cyan-700/70 bg-slate-950 p-5 text-slate-200 shadow-2xl shadow-black/70"
+                 style="width: calc(100% - 2rem);">
+            <div class="mb-4 flex items-center justify-between gap-3">
+                <h2 id="algorithms-heading" class="text-sm font-bold tracking-widest text-cyan-300">ALGORITHMS</h2>
+                <button id="algorithms-close-btn" type="button" aria-label="Close algorithms panel"
+                        class="h-12 w-12 rounded border border-slate-700 p-3 text-slate-400 transition hover:border-cyan-500/70 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                    <svg aria-hidden="true" class="h-full w-full" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                        <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round" stroke-width="1.8"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="cube-algorithm-groups" class="space-y-2"></div>
+            <p class="mt-3 text-right text-[9px] tracking-wider text-slate-500">CLICK PANEL TO TOGGLE TIMER · DRAG TO MOVE</p>
+        </section>
+    </div>
     <!-- Application Logic -->
     <script>
         (function () {
@@ -385,7 +436,12 @@
                 solveTimes: [],
                 solveStorageAvailable: true,
                 scrambleGenerationId: 0,
+                selectedScrambleEvent: '333',
+                offlineScramblePools: new Map(),
+                selectedCubeType: '3×3',
+                algorithmCardId: 0,
                 siteInfoTouchWasOpen: null,
+                lastTouchTap: null,
                 backgroundColor: '#06080a',
                 visualMode: 'IDLE'
             };
@@ -398,6 +454,11 @@
                 siteInfoPanel: document.getElementById('site-info-panel'),
                 appearanceToggle: document.getElementById('appearance-toggle'),
                 appearanceControls: document.getElementById('appearance-controls'),
+                algorithmsOpenBtn: document.getElementById('algorithms-open-btn'),
+                algorithmsPanelWrapper: document.getElementById('algorithms-panel-wrapper'),
+                algorithmsPanel: document.getElementById('algorithms-panel'),
+                algorithmsCloseBtn: document.getElementById('algorithms-close-btn'),
+                cubeAlgorithmGroups: document.getElementById('cube-algorithm-groups'),
                 backgroundThemeButtons: document.querySelectorAll('[data-background-theme]'),
                 backgroundColorPickerToggle: document.getElementById('background-color-picker-toggle'),
                 backgroundColorControls: document.getElementById('background-color-controls'),
@@ -426,9 +487,13 @@
                 solveStatsToggle: document.getElementById('solve-stats-toggle'),
                 solveStatsPanel: document.getElementById('solve-stats-panel'),
                 solveStatsDragHandle: document.getElementById('solve-stats-drag-handle'),
+                solveStatsCloseBtn: document.getElementById('solve-stats-close-btn'),
                 scrambleToggle: document.getElementById('scramble-toggle'),
                 scramblePanel: document.getElementById('scramble-panel'),
                 scrambleDragHandle: document.getElementById('scramble-drag-handle'),
+                scrambleCloseBtn: document.getElementById('scramble-close-btn'),
+                scrambleHeading: document.getElementById('scramble-heading'),
+                scrambleEventSelect: document.getElementById('scramble-event-select'),
                 solveAverage: document.getElementById('solve-average'),
                 solveBest: document.getElementById('solve-best'),
                 solveTimeList: document.getElementById('solve-time-list'),
@@ -443,6 +508,7 @@
                 addGoldenRatioEquationDecorationBtn: document.getElementById('add-golden-ratio-equation-btn'),
                 clearDecorationsBtn: document.getElementById('clear-decorations-btn'),
                 userDecorationLayer: document.getElementById('user-decoration-layer'),
+                algorithmCardLayer: document.getElementById('algorithm-card-layer'),
                 resetBtn: document.getElementById('reset-btn'),
                 recordBtn: document.getElementById('record-btn'),
                 noteField: document.getElementById('note-field'),
@@ -469,6 +535,193 @@
                 const footerHeight = footer.getBoundingClientRect().height;
                 elements.scramblePanel.parentElement.style.bottom =
                     `${bottomPadding + footerHeight + 16}px`;
+            }
+
+            const reducedCubeAlgorithms = [
+                { name: 'Sune', moves: "R U R' U R U2 R'" },
+                { name: 'Anti-Sune', moves: "R U2 R' U' R U' R'" },
+                { name: 'OLL Cross', moves: "F R U R' U' F'" },
+                { name: 'T-Perm', moves: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+                { name: 'U-Perm (Ua)', moves: "R U' R U R U R U' R' U' R2" },
+                { name: 'U-Perm (Ub)', moves: "R2 U R U R' U' R' U' R' U R'" }
+            ];
+
+            const bigCubeParityAlgorithms = [
+                {
+                    name: 'OLL Parity',
+                    moves: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'"
+                },
+                {
+                    name: 'Edge Parity',
+                    moves: "Rw U2 Rw U2 Rw' U2 Rw U2 Lw' U2 Rw U2 Rw' U2 x’ Rw' U2 Rw' U2 M’"
+                }
+            ];
+            const bigOddCubeAlgorithms = [
+                bigCubeParityAlgorithms[1],
+                ...reducedCubeAlgorithms
+            ];
+
+            const cubeAlgorithms = {
+                '3×3': [
+                    { name: 'Righty Move', moves: "R U R' U'" },
+                    { name: 'Lefty Move', moves: "L' U' L U" },
+                    { name: 'Sune', moves: "R U R' U R U2 R'" },
+                    { name: 'Anti-Sune', moves: "R U2 R' U' R U' R'" },
+                    { name: 'Niklas', moves: "R U' L' U R' U' L U" },
+                    { name: 'F2L Right Insert', moves: "U R U' R' U' F' U F" },
+                    { name: 'F2L Left Insert', moves: "U' L' U L U F U' F'" },
+                    { name: 'OLL Cross', moves: "F R U R' U' F'" },
+                    { name: 'T-Perm', moves: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+                    { name: 'U-Perm (Ua)', moves: "R U' R U R U R U' R' U' R2" },
+                    { name: 'U-Perm (Ub)', moves: "R2 U R U R' U' R' U' R' U R'" }
+                ],
+                '2×2': [
+                    { name: 'Righty Move', moves: "R U R' U'" },
+                    { name: 'Sune', moves: "R U R' U R U2 R'" },
+                    { name: 'Anti-Sune', moves: "R U2 R' U' R U' R'" },
+                    { name: 'Niklas', moves: "R U' L' U R' U' L U" },
+                    { name: 'T-Perm', moves: "R U R' U' R' F R2 U' R' U' R U R' F'" },
+                    { name: 'U-Perm (Ua)', moves: "R U' R U R U R U' R' U' R2" },
+                    { name: 'U-Perm (Ub)', moves: "R2 U R U R' U' R' U' R' U R'" }
+                ],
+                'Big Even Cubes (4×4, 6×6, 8×8...)': bigCubeParityAlgorithms,
+                'Big Odd Cubes (5×5, 7×7, 9×9...)': bigOddCubeAlgorithms,
+                'Pyraminx (Triangle)': [
+                    { name: 'Edge Placement (Right)', moves: "R' L R L'" },
+                    { name: 'Edge Placement (Left)', moves: "L R' L' R" },
+                    { name: 'Last Layer (Case 1)', moves: "R' L R L' U L' U' L" },
+                    { name: 'Last Layer (Case 2)', moves: "R' U' R U' R' U' R" },
+                    { name: 'Last Layer (Case 3)', moves: "R' U R U R' U R" },
+                    { name: 'Last Layer (Case 4)', moves: "L U R U' R' L'" },
+                    { name: 'Last Layer (Case 5)', moves: "R' U' L' U L R" }
+                ],
+                'Skewb': [
+                    { name: 'Sledgehammer', moves: "R' F R F'" },
+                    { name: 'Hedgeslammer', moves: "F R' F' R" },
+                    { name: 'Pi Case', moves: "F' L F L'" },
+                    { name: 'U-Center', moves: "R' F R F' y2 R' F R F'" },
+                    { name: 'Last Four Centers', moves: "F R' F' R y2 F R' F' R" }
+                ],
+                'Megaminx': [
+                    { name: 'Sune', moves: "R U R' U R U2 R'" },
+                    { name: 'Anti-Sune', moves: "R U2 R' U' R U' R'" },
+                    { name: 'Edge Orientation', moves: "F R U R' U' F'" }
+                ]
+            };
+
+            function renderAlgorithmDetails(algorithm) {
+                state.algorithmCardId += 1;
+                const decoration = document.createElement('section');
+                const headingId = `algorithm-card-heading-${state.algorithmCardId}`;
+                decoration.dataset.userDecoration = 'algorithm';
+                decoration.tabIndex = 0;
+                decoration.setAttribute('role', 'group');
+                decoration.setAttribute('aria-labelledby', headingId);
+                decoration.setAttribute(
+                    'aria-label',
+                    `${algorithm.name} algorithm. Drag to move, click to toggle the stopwatch, or press Delete to remove.`
+                );
+                decoration.dataset.algorithmCard = 'true';
+                decoration.className = 'pointer-events-auto fixed z-10 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-cyan-700/70 bg-slate-950 p-4 text-slate-200 shadow-2xl shadow-black/70 select-none touch-none cursor-grab';
+                decoration.style.width = 'min(32rem, calc(100vw - 2rem))';
+
+                const header = document.createElement('div');
+                header.className = 'mb-3 flex items-start justify-between gap-3';
+                const heading = document.createElement('h2');
+                heading.id = headingId;
+                heading.className = 'pt-1 text-sm font-bold tracking-wide text-cyan-200';
+                heading.textContent = algorithm.name;
+
+                const closeButton = document.createElement('button');
+                closeButton.type = 'button';
+                closeButton.setAttribute('aria-label', `Close ${algorithm.name}`);
+                closeButton.className = 'h-10 w-10 shrink-0 rounded border border-slate-700 p-2.5 text-slate-400 transition hover:border-cyan-500/70 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60';
+                const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                closeIcon.setAttribute('aria-hidden', 'true');
+                closeIcon.setAttribute('viewBox', '0 0 20 20');
+                closeIcon.setAttribute('fill', 'none');
+                closeIcon.setAttribute('stroke', 'currentColor');
+                closeIcon.classList.add('h-full', 'w-full');
+                const closePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                closePath.setAttribute('d', 'm5 5 10 10M15 5 5 15');
+                closePath.setAttribute('stroke-linecap', 'round');
+                closePath.setAttribute('stroke-width', '1.8');
+                closeIcon.appendChild(closePath);
+                closeButton.appendChild(closeIcon);
+                closeButton.addEventListener('pointerdown', function (event) {
+                    event.stopPropagation();
+                });
+                closeButton.addEventListener('click', function (event) {
+                    event.stopPropagation();
+                    decoration.remove();
+                });
+                closeButton.addEventListener('keydown', function (event) {
+                    if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+                });
+                header.append(heading, closeButton);
+
+                const steps = document.createElement('ol');
+                steps.className = 'grid grid-flow-col grid-cols-4 grid-rows-5 gap-x-3 gap-y-1 font-mono text-xs leading-5 tabular-nums';
+                algorithm.moves.split(/\s+/).forEach((move, index) => {
+                    const step = document.createElement('li');
+                    step.textContent = `${index + 1}. ${move}`;
+                    steps.appendChild(step);
+                });
+                decoration.append(header, steps);
+                makeDecorationDraggable(decoration, function () {
+                    toggleStopwatch();
+                });
+                elements.algorithmCardLayer.appendChild(decoration);
+                setRandomDecorationPosition(decoration, getDecorationAvoidElements(decoration));
+            }
+
+            function renderAlgorithmPanel() {
+                elements.cubeAlgorithmGroups.replaceChildren();
+                Object.entries(cubeAlgorithms).forEach(([cubeType, algorithms]) => {
+                    const group = document.createElement('section');
+                    group.className = 'overflow-hidden rounded-lg border border-slate-800';
+
+                    const cubeButton = document.createElement('button');
+                    cubeButton.type = 'button';
+                    cubeButton.className = 'flex w-full items-center justify-between bg-slate-900 px-3 py-2.5 text-left text-xs font-semibold text-slate-200 transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-cyan-500/60';
+                    cubeButton.setAttribute('aria-expanded', String(cubeType === state.selectedCubeType));
+                    cubeButton.textContent = cubeType;
+                    const disclosure = document.createElement('span');
+                    disclosure.setAttribute('aria-hidden', 'true');
+                    disclosure.className = 'ml-3 text-cyan-300';
+                    disclosure.textContent = cubeType === state.selectedCubeType ? '−' : '+';
+                    cubeButton.appendChild(disclosure);
+                    cubeButton.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                        state.selectedCubeType = cubeType === state.selectedCubeType ? null : cubeType;
+                        renderAlgorithmPanel();
+                    });
+                    cubeButton.addEventListener('keydown', function (event) {
+                        if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+                    });
+
+                    const algorithmList = document.createElement('div');
+                    algorithmList.className = 'grid grid-cols-1 gap-1.5 bg-slate-950 p-2 sm:grid-cols-2';
+                    algorithmList.style.display = cubeType === state.selectedCubeType ? '' : 'none';
+                    algorithms.forEach((algorithm) => {
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.textContent = algorithm.name;
+                        button.className = 'rounded-md border border-slate-800 bg-slate-900 px-2.5 py-2 text-left text-[11px] text-slate-300 transition hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60';
+                        button.addEventListener('click', function (event) {
+                            event.stopPropagation();
+                            closeAlgorithmsPanel();
+                            renderAlgorithmDetails(algorithm);
+                        });
+                        button.addEventListener('keydown', function (event) {
+                            if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+                        });
+                        algorithmList.appendChild(button);
+                    });
+
+                    group.append(cubeButton, algorithmList);
+                    elements.cubeAlgorithmGroups.appendChild(group);
+                });
             }
 
             const backgroundThemes = {
@@ -499,7 +752,7 @@
                 'CHESS - Legal chess positions are estimated around 10^44, while the number of possible chess games is a different and much larger question.',
                 'CUBING - A 4x4 is commonly estimated to have about 7.4 x 10^45 positions, near the estimated scale of legal chess positions.',
                 'CUBING - For a 15x15, a simplified count of center-color layouts alone is about 10^782; it is not an exact count of legal full-cube states.',
-                'CUBING + CHESS - That simplified 15x15 center-layout count is around 10^780 times the roughly 30 legal moves in a typical chess position; these are different kinds of counts.',
+                'CUBING + CHESS - A simplified 15x15 center-color layout count is about 10^782, versus an estimated 10^44 legal chess positions. That is roughly 10^738 times as many layouts, but these are not equivalent counts and the cube figure is not a full legal-state count.',
                 'CUBING - A 20x20 has 1,944 centers; their simplified color-layout count alone is about 10^1505.',
                 'MATH - The sum of the first n positive odd numbers is n squared.',
                 'MATH - 0.999... equals 1; the repeating decimal is an infinite series.',
@@ -664,6 +917,8 @@
                     elements.siteInfoPanel,
                     elements.solveStatsPanel,
                     elements.scramblePanel,
+                    elements.algorithmsPanel,
+                    elements.stopwatchCenter,
                     elements.noteField,
                     elements.statusBadge,
                     elements.timerDisplay,
@@ -671,6 +926,7 @@
                     elements.resetBtn,
                     elements.recordBtn,
                     ...elements.userDecorationLayer.querySelectorAll('[data-user-decoration]'),
+                    ...elements.algorithmCardLayer.querySelectorAll('[data-algorithm-card]'),
                     ...elements.cubeChallengeLayer.querySelectorAll('[data-challenge-cube], [data-challenge-fact]')
                 ].filter((element) => element !== excludeDecoration
                     && element.getClientRects().length > 0
@@ -827,7 +1083,14 @@
                 elements.siteInfoPanel.classList.toggle('opacity-0', !isOpen);
             }
 
+            function closeAlgorithmsPanel() {
+                elements.algorithmsPanelWrapper.hidden = true;
+                elements.algorithmsOpenBtn.focus();
+                setSiteInfoPanelOpen(true);
+            }
+
             function closeSiteInfoPanelOnFocusout() {
+                if (!elements.algorithmsPanelWrapper.hidden) return;
                 if (!elements.siteInfoWrapper.matches(':focus-within')
                     && !elements.siteInfoWrapper.matches(':hover')) {
                     setSiteInfoPanelOpen(false);
@@ -1074,7 +1337,7 @@
                 panel.classList.replace('cursor-grabbing', 'cursor-grab');
             }
 
-            function makePanelDraggable(panel, handle, centeredInHeader = false) {
+            function makePanelDraggable(panel, handle, centeredInHeader = false, ignoreInteractive = false) {
                 let activePointerId = null;
                 let pointerOffsetX = 0;
                 let pointerOffsetY = 0;
@@ -1103,6 +1366,8 @@
 
                 panel.addEventListener('pointerdown', function (event) {
                     if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+                    if (ignoreInteractive && event.target instanceof Element
+                        && event.target.closest('button')) return;
                     const rect = panel.getBoundingClientRect();
                     positionFromCurrentRect();
                     activePointerId = event.pointerId;
@@ -1146,6 +1411,11 @@
 
                 window.addEventListener('click', function (event) {
                     if (!suppressClick) return;
+                    if (ignoreInteractive && event.target instanceof Element
+                        && event.target.closest('button')) {
+                        suppressClick = false;
+                        return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     suppressClick = false;
@@ -1489,68 +1759,63 @@
                 const factRect = factCard.getBoundingClientRect();
                 const margin = 8;
                 const gap = 8;
+                const avoidElements = getDecorationAvoidElements(factCard);
+                const candidates = [];
                 const maxLeft = Math.max(margin, window.innerWidth - factRect.width - margin);
                 const maxTop = Math.max(margin, window.innerHeight - factRect.height - margin);
                 const preferredSide = cubeRect.left + cubeRect.width / 2 > window.innerWidth / 2
                     ? 'left'
                     : 'right';
                 const sideOrder = [preferredSide, preferredSide === 'left' ? 'right' : 'left'];
-                const avoidElements = getDecorationAvoidElements(factCard);
-                const candidates = [];
+                const preferredVertical = cubeRect.top + cubeRect.height / 2 > window.innerHeight / 2
+                    ? 'above'
+                    : 'below';
+                const verticalOrder = [preferredVertical, preferredVertical === 'above' ? 'below' : 'above'];
+
+                function addCandidate(id, left, top) {
+                    left = Math.max(margin, Math.min(left, maxLeft));
+                    top = Math.max(margin, Math.min(top, maxTop));
+                    const distance = Math.hypot(
+                        left + factRect.width / 2 - (cubeRect.left + cubeRect.width / 2),
+                        top + factRect.height / 2 - (cubeRect.top + cubeRect.height / 2)
+                    );
+                    candidates.push({ id, left, top, distance });
+                }
+
                 for (const side of sideOrder) {
                     const left = side === 'right'
                         ? cubeRect.right + gap
                         : cubeRect.left - factRect.width - gap;
-                    if (left >= margin && left <= maxLeft) {
-                        candidates.push({ left, top: Math.max(margin, Math.min(cubeRect.top, maxTop)) });
-                    }
+                    addCandidate(`${side}-top`, left, cubeRect.top);
+                    addCandidate(`${side}-bottom`, left, cubeRect.bottom - factRect.height);
+                }
+                for (const vertical of verticalOrder) {
+                    const top = vertical === 'below'
+                        ? cubeRect.bottom + gap
+                        : cubeRect.top - factRect.height - gap;
+                    addCandidate(`${vertical}-left`, cubeRect.left, top);
+                    addCandidate(`${vertical}-right`, cubeRect.right - factRect.width, top);
                 }
 
-                const alignedLeft = Math.max(margin, Math.min(cubeRect.left, maxLeft));
-                const below = cubeRect.bottom + gap;
-                const above = cubeRect.top - factRect.height - gap;
-                if (below <= maxTop) candidates.push({ left: alignedLeft, top: below });
-                if (above >= margin) candidates.push({ left: alignedLeft, top: above });
+                const overlapsUI = (candidate) => avoidElements.reduce((total, element) => {
+                    const rect = element.getBoundingClientRect();
+                    const width = Math.max(0, Math.min(candidate.left + factRect.width, rect.right)
+                        - Math.max(candidate.left, rect.left));
+                    const height = Math.max(0, Math.min(candidate.top + factRect.height, rect.bottom)
+                        - Math.max(candidate.top, rect.top));
+                    return total + width * height;
+                }, 0);
 
-                const gridStep = 20;
-                for (let top = margin; top <= maxTop; top += gridStep) {
-                    for (let left = margin; left <= maxLeft; left += gridStep) {
-                        candidates.push({ left, top });
-                    }
+                let position = candidates.find((candidate) => candidate.id === factCard.dataset.placement);
+                if (!position) {
+                    const rankedCandidates = candidates
+                        .map((candidate) => ({ ...candidate, overlap: overlapsUI(candidate) }))
+                        .sort((first, second) => first.distance - second.distance);
+                    position = rankedCandidates.find((candidate) => candidate.overlap === 0)
+                        || rankedCandidates.sort((first, second) =>
+                            first.overlap - second.overlap || first.distance - second.distance)[0];
+                    if (position) factCard.dataset.placement = position.id;
                 }
-                candidates.push({ left: maxLeft, top: maxTop });
-
-                let bestClearPosition = null;
-                let bestClearDistance = Infinity;
-                let leastOverlapPosition = null;
-                let leastOverlap = Infinity;
-                for (const candidate of candidates) {
-                    const { left, top } = candidate;
-                    const overlap = avoidElements.reduce((total, element) => {
-                        const rect = element.getBoundingClientRect();
-                        const width = Math.max(0, Math.min(left + factRect.width, rect.right) - Math.max(left, rect.left));
-                        const height = Math.max(0, Math.min(top + factRect.height, rect.bottom) - Math.max(top, rect.top));
-                        return total + width * height;
-                    }, 0);
-
-                    if (overlap < leastOverlap) {
-                        leastOverlap = overlap;
-                        leastOverlapPosition = candidate;
-                    }
-
-                    if (overlap === 0) {
-                        const distance = Math.hypot(
-                            left + factRect.width / 2 - (cubeRect.left + cubeRect.width / 2),
-                            top + factRect.height / 2 - (cubeRect.top + cubeRect.height / 2)
-                        );
-                        if (distance < bestClearDistance) {
-                            bestClearDistance = distance;
-                            bestClearPosition = candidate;
-                        }
-                    }
-                }
-
-                const position = bestClearPosition || leastOverlapPosition;
                 if (!position) {
                     console.error('Could not find a position for the cube fun fact.');
                     return;
@@ -1833,26 +2098,186 @@
                 persistSolveTimes('All recorded times have been reset.');
             }
 
+            const OFFLINE_SCRAMBLE_POOL_SIZE = 75;
+            const SCRAMBLE_EVENTS = {
+                '222': { label: '2×2 Cube', kind: 'face-turns', moveCount: 11, faces: ['R', 'U', 'F'], widths: [1] },
+                '333': { label: '3×3 Cube', kind: 'face-turns', moveCount: 25, faces: ['U', 'D', 'L', 'R', 'F', 'B'], widths: [1] },
+                '444': { label: '4×4 Cube', kind: 'face-turns', moveCount: 40, faces: ['U', 'D', 'L', 'R', 'F', 'B'], widths: [1, 2] },
+                '555': { label: '5×5 Cube', kind: 'face-turns', moveCount: 60, faces: ['U', 'D', 'L', 'R', 'F', 'B'], widths: [1, 2] },
+                '666': { label: '6×6 Cube', kind: 'face-turns', moveCount: 80, faces: ['U', 'D', 'L', 'R', 'F', 'B'], widths: [1, 2, 3] },
+                '777': { label: '7×7 Cube', kind: 'face-turns', moveCount: 100, faces: ['U', 'D', 'L', 'R', 'F', 'B'], widths: [1, 2, 3] },
+                pyram: { label: 'Pyraminx', kind: 'pyraminx' },
+                skewb: { label: 'Skewb', kind: 'skewb' },
+                minx: { label: 'Megaminx', kind: 'megaminx' }
+            };
+
+            function randomIndex(length) {
+                if (!Number.isInteger(length) || length < 1) {
+                    throw new RangeError(`Random selection length must be a positive integer: ${length}`);
+                }
+                if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+                    return Math.floor(Math.random() * length);
+                }
+
+                const range = 0x100000000;
+                const limit = range - (range % length);
+                const values = new Uint32Array(1);
+                let value;
+                do {
+                    window.crypto.getRandomValues(values);
+                    value = values[0];
+                } while (value >= limit);
+                return value % length;
+            }
+
+            function generateFaceTurnScramble(event) {
+                const modifiers = ['', "'", '2'];
+                const moves = event.faces.flatMap((face) => {
+                    const axis = { U: 'ud', D: 'ud', L: 'lr', R: 'lr', F: 'fb', B: 'fb' }[face];
+                    return event.widths.flatMap((width) => {
+                        const move = width === 1 ? face : width === 2 ? `${face}w` : `${width}${face}w`;
+                        return modifiers.map((modifier) => ({ move: `${move}${modifier}`, axis }));
+                    });
+                });
+                const sequence = [];
+                let previousAxis = '';
+                while (sequence.length < event.moveCount) {
+                    const choices = moves.filter((move) => move.axis !== previousAxis);
+                    const choice = choices[randomIndex(choices.length)];
+                    sequence.push(choice.move);
+                    previousAxis = choice.axis;
+                }
+                return sequence.join(' ');
+            }
+
+            function generateNonRepeatingFaceSequence(faces, moveCount, modifiers) {
+                const sequence = [];
+                let previousFace = '';
+                while (sequence.length < moveCount) {
+                    const choices = faces.filter((face) => face !== previousFace);
+                    const face = choices[randomIndex(choices.length)];
+                    sequence.push(`${face}${modifiers[randomIndex(modifiers.length)]}`);
+                    previousFace = face;
+                }
+                return sequence;
+            }
+
+            function generateLocalScramble(eventCode) {
+                const event = SCRAMBLE_EVENTS[eventCode];
+                if (!event) throw new Error(`Unsupported offline scramble event: ${eventCode}`);
+
+                if (event.kind === 'face-turns') {
+                    return generateFaceTurnScramble(event);
+                }
+                if (event.kind === 'pyraminx') {
+                    const body = generateNonRepeatingFaceSequence(['R', 'L', 'U', 'B'], 11, ['', "'"]);
+                    const tips = ['r', 'l', 'u', 'b'];
+                    for (let index = tips.length - 1; index > 0; index -= 1) {
+                        const swapIndex = randomIndex(index + 1);
+                        [tips[index], tips[swapIndex]] = [tips[swapIndex], tips[index]];
+                    }
+                    const tipCount = randomIndex(tips.length + 1);
+                    const tipMoves = tips.slice(0, tipCount).map((tip) =>
+                        `${tip}${randomIndex(2) === 0 ? '' : "'"}`);
+                    return [...body, ...tipMoves].join(' ');
+                }
+                if (event.kind === 'skewb') {
+                    return generateNonRepeatingFaceSequence(['R', 'L', 'U', 'B'], 11, ['', "'"]).join(' ');
+                }
+                if (event.kind === 'megaminx') {
+                    return Array.from({ length: 7 }, () => {
+                        const line = [];
+                        for (let pair = 0; pair < 5; pair += 1) {
+                            line.push(randomIndex(2) === 0 ? 'R++' : 'R--');
+                            line.push(randomIndex(2) === 0 ? 'D++' : 'D--');
+                        }
+                        line.push(randomIndex(2) === 0 ? 'U' : "U'");
+                        return line.join(' ');
+                    }).join('\n');
+                }
+                throw new Error(`No offline scramble generator for event: ${eventCode}`);
+            }
+
+            function createOfflineScramblePool(eventCode) {
+                const scrambles = new Set();
+                const maximumAttempts = OFFLINE_SCRAMBLE_POOL_SIZE * 20;
+                for (let attempt = 0; scrambles.size < OFFLINE_SCRAMBLE_POOL_SIZE
+                    && attempt < maximumAttempts; attempt += 1) {
+                    scrambles.add(generateLocalScramble(eventCode));
+                }
+                if (scrambles.size !== OFFLINE_SCRAMBLE_POOL_SIZE) {
+                    throw new Error(`Could only create ${scrambles.size} unique offline scrambles for ${eventCode}.`);
+                }
+
+                const pool = Array.from(scrambles);
+                for (let index = pool.length - 1; index > 0; index -= 1) {
+                    const swapIndex = randomIndex(index + 1);
+                    [pool[index], pool[swapIndex]] = [pool[swapIndex], pool[index]];
+                }
+                return { scrambles: pool, nextIndex: 0 };
+            }
+
+            function getNextOfflineScramble(eventCode) {
+                let pool = state.offlineScramblePools.get(eventCode);
+                if (!pool || pool.nextIndex >= pool.scrambles.length) {
+                    pool = createOfflineScramblePool(eventCode);
+                    state.offlineScramblePools.set(eventCode, pool);
+                }
+
+                const scramble = pool.scrambles[pool.nextIndex];
+                pool.nextIndex += 1;
+                return { scramble, remaining: pool.scrambles.length - pool.nextIndex };
+            }
+
+            function displayOfflineScramble(requestId, event, reason, sourceError) {
+                if (requestId !== state.scrambleGenerationId) return;
+                try {
+                    const fallback = getNextOfflineScramble(state.selectedScrambleEvent);
+                    elements.scrambleDisplay.textContent =
+                        `OFFLINE FALLBACK (${event.label}; random moves, not a competition random-state scramble; `
+                        + `${fallback.remaining} of ${OFFLINE_SCRAMBLE_POOL_SIZE} local scrambles remain): ${fallback.scramble}`;
+                    console.warn(`Official ${event.label} scramble ${reason}; using the local scramble pool.`, sourceError);
+                } catch (error) {
+                    elements.scrambleDisplay.textContent =
+                        `Could not generate an offline ${event.label} scramble. Try again or check the console.`;
+                    console.error(`Offline ${event.label} scramble generation failed:`, error);
+                }
+            }
+
             async function generateScramble() {
+                const eventCode = state.selectedScrambleEvent;
+                const event = SCRAMBLE_EVENTS[eventCode];
+                if (!event) {
+                    console.error('Unsupported scramble event selected:', eventCode);
+                    elements.scrambleDisplay.textContent = 'Could not generate a scramble for this puzzle.';
+                    return;
+                }
+
                 const requestId = ++state.scrambleGenerationId;
                 elements.newScrambleBtn.disabled = true;
                 elements.newScrambleBtn.textContent = 'GENERATING...';
-                elements.scrambleDisplay.textContent = 'Generating 3×3 scramble...';
+                elements.scrambleDisplay.textContent = `Generating ${event.label} scramble...`;
 
+                let timeoutId;
                 try {
-                    const { randomScrambleForEvent } =
-                        await import('https://cdn.cubing.net/v0/js/cubing/scramble');
-                    const scramble = await randomScrambleForEvent('333');
+                    const officialScramble = import('https://cdn.cubing.net/v0/js/cubing/scramble')
+                        .then(({ randomScrambleForEvent }) => randomScrambleForEvent(eventCode))
+                        .then((scramble) => scramble.toString());
+                    const timedOut = new Promise((resolve) => {
+                        timeoutId = window.setTimeout(() => resolve(null), 3000);
+                    });
+                    const result = await Promise.race([officialScramble, timedOut]);
                     if (requestId === state.scrambleGenerationId) {
-                        elements.scrambleDisplay.textContent = scramble.toString();
+                        if (result) {
+                            elements.scrambleDisplay.textContent = result;
+                        } else {
+                            displayOfflineScramble(requestId, event, 'timed out');
+                        }
                     }
                 } catch (error) {
-                    if (requestId !== state.scrambleGenerationId) return;
-                    elements.scrambleDisplay.textContent = window.location.protocol === 'file:'
-                        ? 'Serve this page over HTTP(S) to generate a scramble.'
-                        : 'Could not generate the scramble. Check your connection and try again.';
-                    console.error('Could not generate 3×3 scramble:', error);
+                    displayOfflineScramble(requestId, event, 'failed', error);
                 } finally {
+                    window.clearTimeout(timeoutId);
                     if (requestId === state.scrambleGenerationId) {
                         elements.newScrambleBtn.disabled = false;
                         elements.newScrambleBtn.textContent = 'NEW SCRAMBLE';
@@ -2070,9 +2495,71 @@
             }
 
             // Event Listeners
+            let touchTapCandidate = null;
+
+            function isInteractiveTouchTapTarget(target) {
+                return Boolean(
+                    target.closest('button, a, input, label, textarea, select, [contenteditable="true"]')
+                    || elements.siteInfoWrapper.contains(target)
+                    || elements.noteField.contains(target)
+                    || elements.solveStatsPanel.contains(target)
+                    || elements.scramblePanel.contains(target)
+                );
+            }
 
             // 1. Full-screen click / tap handler
-            elements.screenTrigger.addEventListener('click', function () {
+            elements.screenTrigger.addEventListener('pointerdown', function (event) {
+                if (event.pointerType !== 'touch' || !event.isPrimary) return;
+                touchTapCandidate = null;
+                const target = event.target instanceof Element ? event.target : null;
+                if (!target || isInteractiveTouchTapTarget(target)) return;
+                touchTapCandidate = {
+                    pointerId: event.pointerId,
+                    x: event.clientX,
+                    y: event.clientY,
+                    time: performance.now()
+                };
+            }, { passive: true });
+
+            elements.screenTrigger.addEventListener('pointerup', function (event) {
+                const candidate = touchTapCandidate;
+                touchTapCandidate = null;
+                const target = event.target instanceof Element ? event.target : null;
+                if (event.pointerType !== 'touch'
+                    || !candidate
+                    || event.pointerId !== candidate.pointerId
+                    || performance.now() - candidate.time > 900
+                    || Math.hypot(event.clientX - candidate.x, event.clientY - candidate.y) > 28
+                    || (target && isInteractiveTouchTapTarget(target))) return;
+
+                const handledTouchTap = state.lastTouchTap = {
+                    x: event.clientX,
+                    y: event.clientY,
+                    time: performance.now()
+                };
+                window.setTimeout(function () {
+                    if (state.lastTouchTap === handledTouchTap) {
+                        state.lastTouchTap = null;
+                    }
+                }, 750);
+                event.stopPropagation();
+                toggleStopwatch();
+            }, { passive: true });
+
+            elements.screenTrigger.addEventListener('pointercancel', function () {
+                touchTapCandidate = null;
+            }, { passive: true });
+
+            elements.screenTrigger.addEventListener('click', function (event) {
+                const lastTouchTap = state.lastTouchTap;
+                state.lastTouchTap = null;
+                if (lastTouchTap
+                    && event.detail > 0
+                    && performance.now() - lastTouchTap.time < 750
+                    && Math.hypot(event.clientX - lastTouchTap.x, event.clientY - lastTouchTap.y) < 28) {
+                    event.preventDefault();
+                    return;
+                }
                 toggleStopwatch();
             });
 
@@ -2106,6 +2593,7 @@
 
             elements.siteInfoWrapper.addEventListener('pointerleave', function (event) {
                 if (event.pointerType === 'mouse'
+                    && elements.algorithmsPanelWrapper.hidden
                     && !elements.siteInfoWrapper.contains(event.relatedTarget)) {
                     setSiteInfoPanelOpen(false);
                 }
@@ -2120,6 +2608,7 @@
 
             window.addEventListener('pointerdown', function (event) {
                 if (event.pointerType === 'touch'
+                    && elements.algorithmsPanelWrapper.hidden
                     && !elements.siteInfoWrapper.contains(event.target)
                     && elements.siteInfoPanel.classList.contains('visible')) {
                     setSiteInfoPanelOpen(false);
@@ -2142,6 +2631,36 @@
                     elements.backgroundColorPickerToggle.setAttribute('aria-expanded', 'false');
                     elements.backgroundColorControls.hidden = true;
                 }
+            });
+
+            elements.algorithmsOpenBtn.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                state.selectedCubeType = '3×3';
+                renderAlgorithmPanel();
+                elements.algorithmsPanelWrapper.hidden = false;
+                elements.algorithmsCloseBtn.focus();
+                state.siteInfoTouchWasOpen = null;
+                setSiteInfoPanelOpen(true);
+            });
+
+            elements.algorithmsOpenBtn.addEventListener('keydown', function (event) {
+                if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+            });
+
+            elements.algorithmsCloseBtn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                closeAlgorithmsPanel();
+            });
+
+            elements.algorithmsCloseBtn.addEventListener('keydown', function (event) {
+                if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+            });
+
+            elements.algorithmsPanel.addEventListener('click', function (event) {
+                event.stopPropagation();
+                if (event.target instanceof Element && event.target.closest('button')) return;
+                toggleStopwatch();
             });
 
             elements.backgroundColorPickerToggle.addEventListener('click', function () {
@@ -2240,13 +2759,55 @@
                 if (!enabled) resetPanelPosition(elements.solveStatsPanel, true);
             });
 
+            elements.solveStatsCloseBtn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                elements.solveStatsToggle.checked = false;
+                elements.solveStatsToggle.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            elements.solveStatsCloseBtn.addEventListener('keydown', function (event) {
+                if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+            });
+
             elements.scrambleToggle.addEventListener('change', function () {
                 positionScramblePanel();
                 elements.scramblePanel.hidden = !elements.scrambleToggle.checked;
             });
 
-            makePanelDraggable(elements.solveStatsPanel, elements.solveStatsDragHandle, true);
-            makePanelDraggable(elements.scramblePanel, elements.scrambleDragHandle);
+            elements.scrambleEventSelect.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+
+            elements.scrambleEventSelect.addEventListener('change', function () {
+                const eventCode = elements.scrambleEventSelect.value;
+                const event = SCRAMBLE_EVENTS[eventCode];
+                if (!event) {
+                    console.error('Unsupported scramble event selected:', eventCode);
+                    return;
+                }
+
+                state.selectedScrambleEvent = eventCode;
+                state.scrambleGenerationId += 1;
+                elements.newScrambleBtn.disabled = false;
+                elements.newScrambleBtn.textContent = 'NEW SCRAMBLE';
+                elements.scrambleHeading.textContent = `${event.label.toUpperCase()} SCRAMBLE`;
+                elements.scrambleDisplay.textContent =
+                    `Press “New scramble” to generate a ${event.label} scramble.`;
+            });
+
+            elements.scrambleCloseBtn.addEventListener('click', function (event) {
+                event.stopPropagation();
+                elements.scrambleToggle.checked = false;
+                elements.scrambleToggle.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+
+            elements.scrambleCloseBtn.addEventListener('keydown', function (event) {
+                if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+            });
+
+            makePanelDraggable(elements.solveStatsPanel, elements.solveStatsDragHandle, true, true);
+            makePanelDraggable(elements.scramblePanel, elements.scrambleDragHandle, false, true);
+            makePanelDraggable(elements.algorithmsPanel, elements.algorithmsPanel, false, true);
 
             elements.newScrambleBtn.addEventListener('click', function (event) {
                 event.stopPropagation();
@@ -2283,6 +2844,7 @@
 
             elements.clearDecorationsBtn.addEventListener('click', function () {
                 elements.userDecorationLayer.replaceChildren();
+                elements.algorithmCardLayer.replaceChildren();
             });
 
             window.addEventListener('resize', function () {
@@ -2293,9 +2855,17 @@
                         positionPanelWithinViewport(panel, rect.left, rect.top);
                     }
                 });
+                if (!elements.algorithmsPanelWrapper.hidden && elements.algorithmsPanel.style.position === 'fixed') {
+                    const rect = elements.algorithmsPanel.getBoundingClientRect();
+                    positionPanelWithinViewport(elements.algorithmsPanel, rect.left, rect.top);
+                }
                 elements.userDecorationLayer.querySelectorAll('[data-user-decoration]').forEach((decoration) => {
                     const rect = decoration.getBoundingClientRect();
                     setDecorationScreenPosition(decoration, rect.left, rect.top);
+                });
+                elements.algorithmCardLayer.querySelectorAll('[data-algorithm-card]').forEach((card) => {
+                    const rect = card.getBoundingClientRect();
+                    setDecorationScreenPosition(card, rect.left, rect.top);
                 });
                 const challengeCube = elements.cubeChallengeLayer.querySelector('[data-challenge-cube]');
                 const factCard = elements.cubeChallengeLayer.querySelector('[data-challenge-fact]');
@@ -2354,6 +2924,12 @@
 
             // 3. Global Keyboard Shortcuts (Space to toggle, R to reset, T to record and reset)
             window.addEventListener('keydown', function (event) {
+                if (!elements.algorithmsPanelWrapper.hidden && event.code === 'Escape') {
+                    event.preventDefault();
+                    closeAlgorithmsPanel();
+                    return;
+                }
+
                 // Ignore if modifier keys (Ctrl, Cmd, Alt) are held
                 if (event.ctrlKey || event.metaKey || event.altKey) return;
                 if (event.target instanceof Element
