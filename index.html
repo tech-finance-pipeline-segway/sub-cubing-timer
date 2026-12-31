@@ -66,7 +66,7 @@
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.41</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.42</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="visible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-100 shadow-xl">
@@ -1087,6 +1087,14 @@
                 elements.algorithmsPanelWrapper.hidden = true;
                 elements.algorithmsOpenBtn.focus();
                 setSiteInfoPanelOpen(true);
+            }
+
+            function closeSiteInfoPanelOnFocusout() {
+                if (!elements.algorithmsPanelWrapper.hidden) return;
+                if (!elements.siteInfoWrapper.matches(':focus-within')
+                    && !elements.siteInfoWrapper.matches(':hover')) {
+                    setSiteInfoPanelOpen(false);
+                }
             }
 
             function createCubeGrid() {
@@ -2583,9 +2591,27 @@
                 }
             });
 
+            elements.siteInfoWrapper.addEventListener('pointerleave', function (event) {
+                if (event.pointerType === 'mouse'
+                    && elements.algorithmsPanelWrapper.hidden
+                    && !elements.siteInfoWrapper.contains(event.relatedTarget)) {
+                    setSiteInfoPanelOpen(false);
+                }
+            });
+
             elements.siteInfoWrapper.addEventListener('focusin', function () {
                 if (state.siteInfoTouchWasOpen !== null) return;
                 setSiteInfoPanelOpen(true);
+            });
+
+            elements.siteInfoWrapper.addEventListener('focusout', closeSiteInfoPanelOnFocusout);
+
+            window.addEventListener('pointerdown', function (event) {
+                if (elements.algorithmsPanelWrapper.hidden
+                    && !elements.siteInfoWrapper.contains(event.target)
+                    && elements.siteInfoPanel.classList.contains('visible')) {
+                    setSiteInfoPanelOpen(false);
+                }
             });
 
             elements.siteInfoPanel.addEventListener('click', function (event) {
