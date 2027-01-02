@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cubing-stopwatch-cache-v2';
+const CACHE_NAME = 'cubing-stopwatch-cache-v3';
 const CACHE_PREFIX = 'cubing-stopwatch-cache-';
 const APP_SHELL = ['./', './index.html', './sw.js'];
 const TAILWIND_URL = 'https://cdn.tailwindcss.com';
