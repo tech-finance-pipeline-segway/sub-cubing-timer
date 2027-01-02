@@ -60,13 +60,13 @@
           class="relative min-h-screen w-full flex flex-col justify-between p-5 sm:p-8 md:p-10 cursor-pointer touch-manipulation border-2 border-slate-800/80 transition-all duration-300 ease-out focus:outline-none">
 
         <!-- Top Terminal Header Bar -->
-        <header class="relative z-30 w-full grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs sm:text-sm tracking-wider">
+        <header class="relative w-full grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs sm:text-sm tracking-wider">
             <div class="flex items-center space-x-2.5 text-slate-400">
-                <div id="site-info-wrapper" class="group relative min-w-0 text-left leading-tight">
+                <div id="site-info-wrapper" class="group relative z-[140] min-w-0 text-left leading-tight">
                     <button id="site-info-trigger" type="button" aria-describedby="site-info-panel"
                             class="block text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                         <span class="block break-all text-[10px] font-bold text-cyan-400 sm:text-xs">Cubing_Stopwatch_By:Sub_In_A_Sub</span>
-                        <span class="hidden text-slate-500 sm:inline">v9.42</span>
+                        <span class="hidden text-slate-500 sm:inline">v9.50</span>
                     </button>
                     <div id="site-info-panel" role="region" aria-label="Website information and background settings"
                          class="visible absolute left-0 top-full z-50 mt-0 max-h-[80vh] w-80 max-w-[calc(100vw-2.5rem)] overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 p-4 text-left normal-case tracking-normal text-slate-300 opacity-100 shadow-xl">
@@ -77,11 +77,11 @@
                         <p class="mt-3 text-[10px] font-bold tracking-widest text-cyan-400">INFO</p>
                         <p class="mt-1 text-xs leading-relaxed">Space or any letter except R/T toggles. R resets; T records and resets a solve. Customize has separate solve-stats and scramble toggles, draggable panels and visuals, and random cube-fact pop-ups.</p>
                         <div class="mt-3 border-t border-slate-800 pt-3">
-                            <button id="appearance-toggle" type="button" aria-expanded="true" aria-controls="appearance-controls"
+                            <button id="appearance-toggle" type="button" aria-expanded="false" aria-controls="appearance-controls"
                                     class="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-left text-xs font-semibold text-cyan-300 transition hover:border-cyan-500/60 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
                                 Customize
                             </button>
-                            <div id="appearance-controls" class="mt-3 space-y-3">
+                            <div id="appearance-controls" hidden class="mt-3 space-y-3">
                                 <fieldset>
                                     <legend class="text-[10px] font-bold tracking-widest text-slate-400">BACKGROUND COLOR</legend>
                                     <div class="mt-2 grid grid-cols-2 gap-2">
@@ -245,7 +245,7 @@
                            class="w-full rounded-md border border-slate-700/80 bg-slate-900/90 px-3 py-1.5 text-center text-xs tracking-wider text-slate-300 placeholder:text-slate-600 focus:border-cyan-500/60 focus:outline-none focus:ring-1 focus:ring-cyan-500/40">
                 </label>
                 <section id="solve-stats-panel" hidden aria-labelledby="solve-stats-heading"
-                         class="pointer-events-auto absolute left-1/2 top-0 w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
+                         class="pointer-events-auto absolute left-1/2 top-0 max-h-[calc(100vh-2rem)] w-[32rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-y-auto rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
                     <div class="mb-3 flex items-center justify-between gap-3">
                         <div id="solve-stats-drag-handle" role="button" tabindex="0"
                              aria-label="Move solve stats panel with arrow keys or by dragging anywhere on the panel"
@@ -312,7 +312,7 @@
 
         <div id="scramble-panel-wrapper" class="pointer-events-none absolute inset-x-0 z-20 mx-auto w-full max-w-5xl">
             <section id="scramble-panel" hidden aria-labelledby="scramble-heading"
-                     class="pointer-events-auto mx-auto w-full max-w-[32rem] rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
+                     class="pointer-events-auto mx-auto max-h-[calc(100vh-2rem)] w-full max-w-[32rem] overflow-y-auto rounded-xl border border-cyan-900/70 bg-slate-950/90 p-4 text-left shadow-xl sm:p-5">
                 <div class="flex items-center justify-between gap-3">
                     <div id="scramble-drag-handle" role="button" tabindex="0"
                          aria-label="Move scramble panel with arrow keys or by dragging anywhere on the panel"
@@ -349,7 +349,7 @@
                    class="mt-3 min-h-16 rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-sm leading-7 tracking-wide text-slate-100">
                     Choose a puzzle and press “New scramble.”
                 </p>
-                <p class="mt-2 text-[9px] tracking-wider text-slate-500">75 unique offline scrambles per puzzle · DRAG TO MOVE</p>
+                <p class="mt-2 text-[9px] tracking-wider text-slate-500"><span id="scramble-offline-hint" hidden>75 unique offline scrambles per puzzle · </span>DRAG TO MOVE</p>
             </section>
         </div>
 
@@ -387,9 +387,9 @@
          class="pointer-events-none fixed inset-0 z-10"></div>
     <div id="cube-challenge-layer" role="group" aria-label="Random cube challenges"
          class="pointer-events-none fixed inset-0 z-[50]"></div>
-    <div id="algorithm-card-layer" role="group" aria-label="Open algorithms"
+    <div id="floating-panels-layer" role="group" aria-label="Open draggable panels"
          class="pointer-events-none fixed inset-0 z-[80]"></div>
-    <div id="algorithms-panel-wrapper" hidden class="pointer-events-none fixed inset-0 z-[100]">
+    <div id="algorithms-panel-wrapper" hidden class="pointer-events-none fixed inset-0 z-[120]">
         <section id="algorithms-panel" role="dialog" aria-modal="false" aria-labelledby="algorithms-heading" tabindex="-1"
                  class="pointer-events-auto absolute left-1/2 top-1/2 max-h-[calc(100vh-2rem)] w-full max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-cyan-700/70 bg-slate-950 p-5 text-slate-200 shadow-2xl shadow-black/70"
                  style="width: calc(100% - 2rem);">
@@ -402,8 +402,34 @@
                     </svg>
                 </button>
             </div>
+            <button id="algorithm-add-button" type="button"
+                    class="mb-3 w-full rounded-md border border-cyan-800/70 bg-cyan-950/30 px-3 py-2 text-left text-xs font-semibold text-cyan-200 transition hover:border-cyan-500/70 hover:bg-cyan-950/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                + Add custom algorithm / note
+            </button>
+            <form id="algorithm-editor" hidden class="mb-3 space-y-2 rounded-lg border border-slate-700 bg-slate-900/80 p-3">
+                <label class="block text-[10px] text-slate-300">
+                    Cube
+                    <select id="algorithm-editor-cube" class="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60"></select>
+                </label>
+                <label class="block text-[10px] text-slate-300">
+                    Name
+                    <input id="algorithm-editor-name" required maxlength="80" class="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">
+                </label>
+                <label class="block text-[10px] text-slate-300">
+                    Moves (optional)
+                    <textarea id="algorithm-editor-moves" rows="3" maxlength="1000" spellcheck="false" class="mt-1 w-full resize-y rounded border border-slate-700 bg-slate-950 px-2 py-2 font-mono text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60"></textarea>
+                </label>
+                <label class="block text-[10px] text-slate-300">
+                    Note / instructions (optional)
+                    <textarea id="algorithm-editor-note" rows="3" maxlength="2000" class="mt-1 w-full resize-y rounded border border-slate-700 bg-slate-950 px-2 py-2 text-xs text-slate-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60"></textarea>
+                </label>
+                <p id="algorithm-editor-status" role="status" hidden class="text-[10px] text-rose-300"></p>
+                <div class="flex justify-end gap-2">
+                    <button id="algorithm-editor-cancel" type="button" class="rounded border border-slate-700 px-3 py-2 text-[10px] text-slate-300 hover:border-slate-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">Cancel</button>
+                    <button type="submit" class="rounded border border-cyan-700 bg-cyan-950/50 px-3 py-2 text-[10px] font-semibold text-cyan-200 hover:border-cyan-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60">Save &amp; open</button>
+                </div>
+            </form>
             <div id="cube-algorithm-groups" class="space-y-2"></div>
-            <p class="mt-3 text-right text-[9px] tracking-wider text-slate-500">CLICK PANEL TO TOGGLE TIMER · DRAG TO MOVE</p>
         </section>
     </div>
     <!-- Application Logic -->
@@ -458,7 +484,16 @@
                 algorithmsPanelWrapper: document.getElementById('algorithms-panel-wrapper'),
                 algorithmsPanel: document.getElementById('algorithms-panel'),
                 algorithmsCloseBtn: document.getElementById('algorithms-close-btn'),
+                headerCenterSlot: document.getElementById('header-center-slot'),
                 cubeAlgorithmGroups: document.getElementById('cube-algorithm-groups'),
+                algorithmAddButton: document.getElementById('algorithm-add-button'),
+                algorithmEditor: document.getElementById('algorithm-editor'),
+                algorithmEditorCube: document.getElementById('algorithm-editor-cube'),
+                algorithmEditorName: document.getElementById('algorithm-editor-name'),
+                algorithmEditorMoves: document.getElementById('algorithm-editor-moves'),
+                algorithmEditorNote: document.getElementById('algorithm-editor-note'),
+                algorithmEditorStatus: document.getElementById('algorithm-editor-status'),
+                algorithmEditorCancel: document.getElementById('algorithm-editor-cancel'),
                 backgroundThemeButtons: document.querySelectorAll('[data-background-theme]'),
                 backgroundColorPickerToggle: document.getElementById('background-color-picker-toggle'),
                 backgroundColorControls: document.getElementById('background-color-controls'),
@@ -486,6 +521,7 @@
                 cubeChallengeLayer: document.getElementById('cube-challenge-layer'),
                 solveStatsToggle: document.getElementById('solve-stats-toggle'),
                 solveStatsPanel: document.getElementById('solve-stats-panel'),
+                scramblePanelWrapper: document.getElementById('scramble-panel-wrapper'),
                 solveStatsDragHandle: document.getElementById('solve-stats-drag-handle'),
                 solveStatsCloseBtn: document.getElementById('solve-stats-close-btn'),
                 scrambleToggle: document.getElementById('scramble-toggle'),
@@ -494,6 +530,7 @@
                 scrambleCloseBtn: document.getElementById('scramble-close-btn'),
                 scrambleHeading: document.getElementById('scramble-heading'),
                 scrambleEventSelect: document.getElementById('scramble-event-select'),
+                scrambleOfflineHint: document.getElementById('scramble-offline-hint'),
                 solveAverage: document.getElementById('solve-average'),
                 solveBest: document.getElementById('solve-best'),
                 solveTimeList: document.getElementById('solve-time-list'),
@@ -508,7 +545,7 @@
                 addGoldenRatioEquationDecorationBtn: document.getElementById('add-golden-ratio-equation-btn'),
                 clearDecorationsBtn: document.getElementById('clear-decorations-btn'),
                 userDecorationLayer: document.getElementById('user-decoration-layer'),
-                algorithmCardLayer: document.getElementById('algorithm-card-layer'),
+                floatingPanelsLayer: document.getElementById('floating-panels-layer'),
                 resetBtn: document.getElementById('reset-btn'),
                 recordBtn: document.getElementById('record-btn'),
                 noteField: document.getElementById('note-field'),
@@ -528,13 +565,41 @@
                 stopwatchCenter: document.getElementById('stopwatch-center')
             };
 
+            elements.floatingPanelsLayer.append(elements.solveStatsPanel, elements.scramblePanel);
+
+            function updateScrambleOfflineHint() {
+                elements.scrambleOfflineHint.hidden = navigator.onLine !== false;
+            }
+
+            window.addEventListener('online', updateScrambleOfflineHint);
+            window.addEventListener('offline', updateScrambleOfflineHint);
+            updateScrambleOfflineHint();
+
             function positionScramblePanel() {
                 const footer = elements.screenTrigger.querySelector('footer');
                 const mainStyle = getComputedStyle(elements.screenTrigger);
                 const bottomPadding = Number.parseFloat(mainStyle.paddingBottom) || 0;
                 const footerHeight = footer.getBoundingClientRect().height;
-                elements.scramblePanel.parentElement.style.bottom =
-                    `${bottomPadding + footerHeight + 16}px`;
+                const bottomOffset = bottomPadding + footerHeight + 8;
+                elements.scramblePanelWrapper.style.bottom = `${bottomOffset}px`;
+                if (!elements.scramblePanel.hidden) {
+                    const rect = elements.scramblePanel.getBoundingClientRect();
+                    positionPanelWithinViewport(
+                        elements.scramblePanel,
+                        (window.innerWidth - rect.width) / 2,
+                        window.innerHeight - bottomOffset - rect.height
+                    );
+                }
+            }
+
+            function positionSolveStatsPanel() {
+                const panelRect = elements.solveStatsPanel.getBoundingClientRect();
+                const anchorRect = elements.headerCenterSlot.getBoundingClientRect();
+                positionPanelWithinViewport(
+                    elements.solveStatsPanel,
+                    anchorRect.left + (anchorRect.width - panelRect.width) / 2,
+                    anchorRect.top - 12
+                );
             }
 
             const reducedCubeAlgorithms = [
@@ -554,6 +619,10 @@
                 {
                     name: 'Edge Parity',
                     moves: "Rw U2 Rw U2 Rw' U2 Rw U2 Lw' U2 Rw U2 Rw' U2 x’ Rw' U2 Rw' U2 M’"
+                },
+                {
+                    name: 'PLL Parity',
+                    moves: '2R2 U2 2R2 Uw2 2R2 Uw2'
                 }
             ];
             const bigOddCubeAlgorithms = [
@@ -573,7 +642,17 @@
                     { name: 'OLL Cross', moves: "F R U R' U' F'" },
                     { name: 'T-Perm', moves: "R U R' U' R' F R2 U' R' U' R U R' F'" },
                     { name: 'U-Perm (Ua)', moves: "R U' R U R U R U' R' U' R2" },
-                    { name: 'U-Perm (Ub)', moves: "R2 U R U R' U' R' U' R' U R'" }
+                    { name: 'U-Perm (Ub)', moves: "R2 U R U R' U' R' U' R' U R'" },
+                    {
+                        name: 'Opposite Corner Twist (UFR + DBL)',
+                        moves: "R2 D F2 D' R2 U L2 D' F2 U R2 D U' B' D' F2 D B' U'",
+                        note: 'Legally twists the UFR and DBL corners in opposite directions while leaving the other pieces solved.'
+                    },
+                    {
+                        name: 'Restore UFR + DBL Corner Twists',
+                        moves: "U B D' F2 D B U D' R2 U' F2 D L2 U' R2 D F2 D' R2",
+                        note: 'Exact inverse of Opposite Corner Twist (UFR + DBL); restores the solved cube.'
+                    }
                 ],
                 '2×2': [
                     { name: 'Righty Move', moves: "R U R' U'" },
@@ -609,6 +688,80 @@
                 ]
             };
 
+            const customAlgorithmStorageKey = 'cubingStopwatchCustomAlgorithms';
+
+            function loadCustomAlgorithms() {
+                try {
+                    const saved = localStorage.getItem(customAlgorithmStorageKey);
+                    if (!saved) return;
+                    const parsed = JSON.parse(saved);
+                    if (!Array.isArray(parsed)) {
+                        throw new Error('Saved custom algorithms are not a list.');
+                    }
+                    parsed.forEach((algorithm) => {
+                        if (!algorithm
+                            || typeof algorithm.id !== 'string'
+                            || typeof algorithm.cubeType !== 'string'
+                            || !Object.prototype.hasOwnProperty.call(cubeAlgorithms, algorithm.cubeType)
+                            || typeof algorithm.name !== 'string'
+                            || typeof algorithm.moves !== 'string'
+                            || typeof algorithm.note !== 'string') {
+                            throw new Error('A saved custom algorithm has invalid fields.');
+                        }
+                        cubeAlgorithms[algorithm.cubeType].push({
+                            id: algorithm.id,
+                            name: algorithm.name,
+                            moves: algorithm.moves,
+                            note: algorithm.note,
+                            isCustom: true
+                        });
+                    });
+                } catch (error) {
+                    console.error('Unable to load custom algorithms:', error);
+                }
+            }
+
+            function saveCustomAlgorithms() {
+                const customAlgorithms = Object.entries(cubeAlgorithms).flatMap(([cubeType, algorithms]) =>
+                    algorithms
+                        .filter((algorithm) => algorithm.isCustom)
+                        .map((algorithm) => ({
+                            id: algorithm.id,
+                            cubeType,
+                            name: algorithm.name,
+                            moves: algorithm.moves,
+                            note: algorithm.note || ''
+                        }))
+                );
+                try {
+                    localStorage.setItem(customAlgorithmStorageKey, JSON.stringify(customAlgorithms));
+                    return true;
+                } catch (error) {
+                    console.error('Unable to save custom algorithms:', error);
+                    return false;
+                }
+            }
+
+            function openAlgorithmEditor(cubeType, algorithm = null) {
+                elements.algorithmEditorCube.replaceChildren();
+                Object.keys(cubeAlgorithms).forEach((type) => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    option.selected = type === cubeType;
+                    elements.algorithmEditorCube.appendChild(option);
+                });
+                elements.algorithmEditorName.value = algorithm ? algorithm.name : '';
+                elements.algorithmEditorMoves.value = algorithm ? algorithm.moves : '';
+                elements.algorithmEditorNote.value = algorithm ? algorithm.note || '' : '';
+                elements.algorithmEditor.dataset.editingId = algorithm && algorithm.isCustom
+                    ? algorithm.id
+                    : '';
+                elements.algorithmEditorStatus.hidden = true;
+                elements.algorithmEditor.hidden = false;
+                elements.algorithmEditorName.focus();
+            }
+
             function renderAlgorithmDetails(algorithm) {
                 state.algorithmCardId += 1;
                 const decoration = document.createElement('section');
@@ -622,7 +775,7 @@
                     `${algorithm.name} algorithm. Drag to move, click to toggle the stopwatch, or press Delete to remove.`
                 );
                 decoration.dataset.algorithmCard = 'true';
-                decoration.className = 'pointer-events-auto fixed z-10 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-cyan-700/70 bg-slate-950 p-4 text-slate-200 shadow-2xl shadow-black/70 select-none touch-none cursor-grab';
+                decoration.className = 'pointer-events-auto fixed z-10 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-cyan-700/70 bg-slate-950 p-4 text-slate-200 shadow-2xl shadow-black/70 select-none touch-none cursor-grab focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400';
                 decoration.style.width = 'min(32rem, calc(100vw - 2rem))';
 
                 const header = document.createElement('div');
@@ -660,18 +813,30 @@
                 });
                 header.append(heading, closeButton);
 
-                const steps = document.createElement('ol');
-                steps.className = 'grid grid-flow-col grid-cols-4 grid-rows-5 gap-x-3 gap-y-1 font-mono text-xs leading-5 tabular-nums';
-                algorithm.moves.split(/\s+/).forEach((move, index) => {
-                    const step = document.createElement('li');
-                    step.textContent = `${index + 1}. ${move}`;
-                    steps.appendChild(step);
-                });
-                decoration.append(header, steps);
+                decoration.appendChild(header);
+                if (algorithm.moves.trim()) {
+                    const steps = document.createElement('ol');
+                    const moves = algorithm.moves.trim().split(/\s+/);
+                    steps.className = 'grid grid-flow-col grid-cols-4 gap-x-3 gap-y-1 font-mono text-xs leading-5 tabular-nums';
+                    steps.style.gridTemplateRows = `repeat(${Math.ceil(moves.length / 4)}, auto)`;
+                    moves.forEach((move, index) => {
+                        const step = document.createElement('li');
+                        step.textContent = `${index + 1}. ${move}`;
+                        steps.appendChild(step);
+                    });
+                    decoration.appendChild(steps);
+                }
+                if (algorithm.note && algorithm.note.trim()) {
+                    const note = document.createElement('p');
+                    note.className = 'whitespace-pre-wrap text-xs leading-relaxed text-slate-300';
+                    note.textContent = algorithm.note;
+                    decoration.appendChild(note);
+                }
                 makeDecorationDraggable(decoration, function () {
                     toggleStopwatch();
                 });
-                elements.algorithmCardLayer.appendChild(decoration);
+                elements.floatingPanelsLayer.appendChild(decoration);
+                bringFloatingPanelToFront(decoration);
                 setRandomDecorationPosition(decoration, getDecorationAvoidElements(decoration));
             }
 
@@ -701,28 +866,101 @@
                     });
 
                     const algorithmList = document.createElement('div');
-                    algorithmList.className = 'grid grid-cols-1 gap-1.5 bg-slate-950 p-2 sm:grid-cols-2';
+                    algorithmList.className = 'space-y-1.5 bg-slate-950 p-2';
                     algorithmList.style.display = cubeType === state.selectedCubeType ? '' : 'none';
                     algorithms.forEach((algorithm) => {
-                        const button = document.createElement('button');
-                        button.type = 'button';
-                        button.textContent = algorithm.name;
-                        button.className = 'rounded-md border border-slate-800 bg-slate-900 px-2.5 py-2 text-left text-[11px] text-slate-300 transition hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60';
-                        button.addEventListener('click', function (event) {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-stretch gap-1.5';
+                        const openButton = document.createElement('button');
+                        openButton.type = 'button';
+                        openButton.textContent = algorithm.name;
+                        openButton.className = 'min-w-0 flex-1 rounded-md border border-slate-800 bg-slate-900 px-2.5 py-2 text-left text-[11px] text-slate-300 transition hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60';
+                        openButton.addEventListener('click', function (event) {
                             event.stopPropagation();
                             closeAlgorithmsPanel();
                             renderAlgorithmDetails(algorithm);
                         });
-                        button.addEventListener('keydown', function (event) {
+                        openButton.addEventListener('keydown', function (event) {
                             if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
                         });
-                        algorithmList.appendChild(button);
+                        const editButton = document.createElement('button');
+                        editButton.type = 'button';
+                        editButton.textContent = 'Edit';
+                        editButton.setAttribute('aria-label', `Edit ${algorithm.name}`);
+                        editButton.className = 'shrink-0 rounded-md border border-slate-800 px-2 text-[10px] text-slate-400 transition hover:border-cyan-500/60 hover:text-cyan-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan-500/60';
+                        editButton.addEventListener('click', function (event) {
+                            event.stopPropagation();
+                            openAlgorithmEditor(cubeType, algorithm);
+                        });
+                        editButton.addEventListener('keydown', function (event) {
+                            if (event.code === 'Space' || event.code === 'Enter') event.stopPropagation();
+                        });
+                        row.append(openButton, editButton);
+                        algorithmList.appendChild(row);
                     });
 
                     group.append(cubeButton, algorithmList);
                     elements.cubeAlgorithmGroups.appendChild(group);
                 });
             }
+
+            elements.algorithmAddButton.addEventListener('click', function (event) {
+                event.stopPropagation();
+                openAlgorithmEditor(state.selectedCubeType || '3×3');
+            });
+
+            elements.algorithmEditor.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+
+            elements.algorithmEditor.addEventListener('submit', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                const cubeType = elements.algorithmEditorCube.value;
+                const name = elements.algorithmEditorName.value.trim();
+                const moves = elements.algorithmEditorMoves.value.trim();
+                const note = elements.algorithmEditorNote.value.trim();
+                if (!name || (!moves && !note)) {
+                    elements.algorithmEditorStatus.textContent = 'Enter a name and at least moves or a note.';
+                    elements.algorithmEditorStatus.hidden = false;
+                    return;
+                }
+
+                const editingId = elements.algorithmEditor.dataset.editingId;
+                if (editingId) {
+                    Object.values(cubeAlgorithms).forEach((algorithms) => {
+                        const index = algorithms.findIndex((algorithm) =>
+                            algorithm.isCustom && algorithm.id === editingId
+                        );
+                        if (index !== -1) algorithms.splice(index, 1);
+                    });
+                }
+                const algorithm = {
+                    id: editingId || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    name,
+                    moves,
+                    note,
+                    isCustom: true
+                };
+                cubeAlgorithms[cubeType].push(algorithm);
+                state.selectedCubeType = cubeType;
+                elements.algorithmEditor.dataset.editingId = algorithm.id;
+                if (!saveCustomAlgorithms()) {
+                    elements.algorithmEditorStatus.textContent = 'Saved for this session, but browser storage could not save it.';
+                    elements.algorithmEditorStatus.hidden = false;
+                    renderAlgorithmPanel();
+                    return;
+                }
+                elements.algorithmEditor.hidden = true;
+                renderAlgorithmPanel();
+                closeAlgorithmsPanel();
+                renderAlgorithmDetails(algorithm);
+            });
+
+            elements.algorithmEditorCancel.addEventListener('click', function (event) {
+                event.stopPropagation();
+                elements.algorithmEditor.hidden = true;
+            });
 
             const backgroundThemes = {
                 midnight: { color: '#06080a', glow: 'rgba(6,182,212,0.12)' },
@@ -741,7 +979,12 @@
             const CUBE_FACT_FADE_MS = 1500;
             const CUBE_FACT_TAP_THRESHOLD_MS = 180;
             const SOLVE_TIMES_STORAGE_KEY = 'cubing-stopwatch-solve-times-v1';
-            let draggablePanelStackOrder = 30;
+            let floatingPanelStackOrder = 80;
+
+            function bringFloatingPanelToFront(panel) {
+                floatingPanelStackOrder += 1;
+                panel.style.zIndex = String(floatingPanelStackOrder);
+            }
             const cubeFacts = [
                 'CUBING - A standard 3x3 has 43,252,003,274,489,856,000 legal positions.',
                 'CUBING - Every legal 3x3 position is solvable in at most 20 face turns.',
@@ -926,7 +1169,7 @@
                     elements.resetBtn,
                     elements.recordBtn,
                     ...elements.userDecorationLayer.querySelectorAll('[data-user-decoration]'),
-                    ...elements.algorithmCardLayer.querySelectorAll('[data-algorithm-card]'),
+                    ...elements.floatingPanelsLayer.querySelectorAll('[data-algorithm-card]'),
                     ...elements.cubeChallengeLayer.querySelectorAll('[data-challenge-cube], [data-challenge-fact]')
                 ].filter((element) => element !== excludeDecoration
                     && element.getClientRects().length > 0
@@ -1085,12 +1328,11 @@
 
             function closeAlgorithmsPanel() {
                 elements.algorithmsPanelWrapper.hidden = true;
-                elements.algorithmsOpenBtn.focus();
+                elements.siteInfoTrigger.focus();
                 setSiteInfoPanelOpen(true);
             }
 
             function closeSiteInfoPanelOnFocusout() {
-                if (!elements.algorithmsPanelWrapper.hidden) return;
                 if (!elements.siteInfoWrapper.matches(':focus-within')
                     && !elements.siteInfoWrapper.matches(':hover')) {
                     setSiteInfoPanelOpen(false);
@@ -1208,6 +1450,9 @@
                 decoration.addEventListener('pointerdown', function (event) {
                     if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
                     event.stopPropagation();
+                    if (decoration.dataset.algorithmCard === 'true') {
+                        bringFloatingPanelToFront(decoration);
+                    }
                     suppressClick = false;
                     activePointerId = event.pointerId;
                     pointerStartX = event.clientX;
@@ -1264,9 +1509,17 @@
                     }
                     suppressClick = false;
                     onClick(event);
+                    if (event.detail > 0 && decoration.matches(':focus')) {
+                        decoration.blur();
+                    }
                 });
 
                 if (decoration.tagName !== 'BUTTON') {
+                    if (decoration.dataset.algorithmCard === 'true') {
+                        decoration.addEventListener('focus', function () {
+                            bringFloatingPanelToFront(decoration);
+                        });
+                    }
                     decoration.addEventListener('keydown', function (event) {
                         const step = event.shiftKey ? 32 : 12;
                         const rect = decoration.getBoundingClientRect();
@@ -1347,8 +1600,7 @@
                 let suppressClick = false;
 
                 function bringToFront() {
-                    draggablePanelStackOrder += 1;
-                    panel.style.zIndex = String(draggablePanelStackOrder);
+                    bringFloatingPanelToFront(panel);
                 }
 
                 function positionFromCurrentRect() {
@@ -2504,6 +2756,7 @@
                     || elements.noteField.contains(target)
                     || elements.solveStatsPanel.contains(target)
                     || elements.scramblePanel.contains(target)
+                    || elements.algorithmsPanel.contains(target)
                 );
             }
 
@@ -2593,7 +2846,6 @@
 
             elements.siteInfoWrapper.addEventListener('pointerleave', function (event) {
                 if (event.pointerType === 'mouse'
-                    && elements.algorithmsPanelWrapper.hidden
                     && !elements.siteInfoWrapper.contains(event.relatedTarget)) {
                     setSiteInfoPanelOpen(false);
                 }
@@ -2607,8 +2859,7 @@
             elements.siteInfoWrapper.addEventListener('focusout', closeSiteInfoPanelOnFocusout);
 
             window.addEventListener('pointerdown', function (event) {
-                if (elements.algorithmsPanelWrapper.hidden
-                    && !elements.siteInfoWrapper.contains(event.target)
+                if (!elements.siteInfoWrapper.contains(event.target)
                     && elements.siteInfoPanel.classList.contains('visible')) {
                     setSiteInfoPanelOpen(false);
                 }
@@ -2635,12 +2886,16 @@
             elements.algorithmsOpenBtn.addEventListener('click', function (event) {
                 event.preventDefault();
                 event.stopPropagation();
+                elements.appearanceToggle.setAttribute('aria-expanded', 'false');
+                elements.appearanceControls.hidden = true;
+                elements.backgroundColorPickerToggle.setAttribute('aria-expanded', 'false');
+                elements.backgroundColorControls.hidden = true;
                 state.selectedCubeType = '3×3';
                 renderAlgorithmPanel();
                 elements.algorithmsPanelWrapper.hidden = false;
                 elements.algorithmsCloseBtn.focus();
                 state.siteInfoTouchWasOpen = null;
-                setSiteInfoPanelOpen(true);
+                setSiteInfoPanelOpen(false);
             });
 
             elements.algorithmsOpenBtn.addEventListener('keydown', function (event) {
@@ -2658,8 +2913,6 @@
 
             elements.algorithmsPanel.addEventListener('click', function (event) {
                 event.stopPropagation();
-                if (event.target instanceof Element && event.target.closest('button')) return;
-                toggleStopwatch();
             });
 
             elements.backgroundColorPickerToggle.addEventListener('click', function () {
@@ -2755,7 +3008,12 @@
                 elements.noteField.hidden = enabled;
                 elements.noteField.style.display = enabled ? 'none' : '';
                 elements.stopwatchCenter.style.transform = enabled ? 'translateY(1.5rem)' : '';
-                if (!enabled) resetPanelPosition(elements.solveStatsPanel, true);
+                if (enabled) {
+                    positionSolveStatsPanel();
+                    bringFloatingPanelToFront(elements.solveStatsPanel);
+                } else {
+                    resetPanelPosition(elements.solveStatsPanel, true);
+                }
             });
 
             elements.solveStatsCloseBtn.addEventListener('click', function (event) {
@@ -2769,8 +3027,11 @@
             });
 
             elements.scrambleToggle.addEventListener('change', function () {
-                positionScramblePanel();
                 elements.scramblePanel.hidden = !elements.scrambleToggle.checked;
+                if (!elements.scramblePanel.hidden) {
+                    positionScramblePanel();
+                    bringFloatingPanelToFront(elements.scramblePanel);
+                }
             });
 
             elements.scrambleEventSelect.addEventListener('click', function (event) {
@@ -2843,7 +3104,7 @@
 
             elements.clearDecorationsBtn.addEventListener('click', function () {
                 elements.userDecorationLayer.replaceChildren();
-                elements.algorithmCardLayer.replaceChildren();
+                elements.floatingPanelsLayer.querySelectorAll('[data-algorithm-card]').forEach((card) => card.remove());
             });
 
             window.addEventListener('resize', function () {
@@ -2862,7 +3123,7 @@
                     const rect = decoration.getBoundingClientRect();
                     setDecorationScreenPosition(decoration, rect.left, rect.top);
                 });
-                elements.algorithmCardLayer.querySelectorAll('[data-algorithm-card]').forEach((card) => {
+                elements.floatingPanelsLayer.querySelectorAll('[data-algorithm-card]').forEach((card) => {
                     const rect = card.getBoundingClientRect();
                     setDecorationScreenPosition(card, rect.left, rect.top);
                 });
@@ -2982,14 +3243,23 @@
 
             // Initialize initial IDLE state
             setBackgroundTheme('midnight');
+            loadCustomAlgorithms();
             setSiteInfoPanelOpen(true);
-            elements.appearanceToggle.setAttribute('aria-expanded', 'true');
-            elements.appearanceControls.hidden = false;
+            elements.appearanceToggle.setAttribute('aria-expanded', 'false');
+            elements.appearanceControls.hidden = true;
             applyDecorationSize();
             positionScramblePanel();
             loadSolveTimes();
             renderTime(0);
             updateVisualState('IDLE');
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('./sw.js').catch(function (error) {
+                        console.error('Service worker registration failed:', error);
+                    });
+                });
+            }
         })();
     </script>
 </body>
